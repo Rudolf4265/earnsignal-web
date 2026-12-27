@@ -10,8 +10,12 @@ on:
       - main
 
 jobs:
+  # This gate always runs. It used to be opt-in behind the repository variable
+  # E2E_REQUIRED, with a sibling job that printed "skipped" and exited 0, so a
+  # run that executed no test at all was reported as a green "e2e-truth-gate".
+  # A gate that did not run must never read as a pass: without its secrets this
+  # job fails at the validation step and names what is missing.
   truth-gate:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.E2E_REQUIRED == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -29,7 +33,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: tests/e2e/package-lock.json
 
@@ -40,7 +44,7 @@ jobs:
           missing=0
           for key in E2E_BASE_URL E2E_EMAIL E2E_PASSWORD; do
             if [ -z "${!key:-}" ]; then
-              echo "::error::$key is required for e2e truth gate."
+              echo "::error title=e2e truth gate DID NOT RUN::$key is not set. Add it under Settings > Secrets and variables > Actions. The gate fails rather than skips so that an unexecuted gate is never reported as passing."
               missing=1
             fi
           done
@@ -69,10 +73,3 @@ jobs:
             tests/e2e/test-results
             tests/e2e/playwright-report
           if-no-files-found: warn
-
-  truth-gate-skipped:
-    if: ${{ !(github.event_name == 'workflow_dispatch' || vars.E2E_REQUIRED == '1') }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Skip
-        run: echo "Truth gate skipped. Use workflow_dispatch or set repository variable E2E_REQUIRED=1."

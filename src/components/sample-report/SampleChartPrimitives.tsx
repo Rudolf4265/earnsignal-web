@@ -94,7 +94,9 @@ export function PlatformDonutRing({
   const cx = 100;
   const cy = 100;
   const circ = 2 * Math.PI * r;
-  let cumulative = 0;
+  // Start offset of each slice = sum of the slices before it. Computed up
+  // front so the render callback below does not mutate a variable.
+  const offsets = slices.map((_, i) => slices.slice(0, i).reduce((sum, slice) => sum + slice.pct, 0));
 
   return (
     <svg
@@ -104,8 +106,7 @@ export function PlatformDonutRing({
       aria-label={slices.map((s) => `${s.label}: ${s.pct}%`).join(", ")}
     >
       {slices.map((s, i) => {
-        const offset = cumulative;
-        cumulative += s.pct;
+        const offset = offsets[i];
         const dash = (s.pct / 100) * circ;
         const angle = -90 + (offset / 100) * 360;
         return (

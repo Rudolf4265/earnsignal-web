@@ -1261,7 +1261,7 @@ export default function DataUploadPage() {
           <section className="space-y-1">
             <h2 className="text-2xl font-semibold text-white">Review & run</h2>
             <p className="text-sm text-slate-400">
-              Here's everything you've staged — run the report when you're ready.
+              {"Here's everything you've staged — run the report when you're ready."}
             </p>
           </section>
 

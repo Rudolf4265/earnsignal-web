@@ -60,9 +60,10 @@ test("marketing page leads with present-state product truth", async () => {
   assert.equal(sectionsSource.includes("Your data is already there."), true);
   assert.equal(sectionsSource.includes("No new integrations. No API keys. Just export what you already have."), true);
   assert.equal(sectionsSource.includes("Support is currently limited to specific export formats by platform."), true);
-  assert.equal(sectionsSource.includes('platform: "Snapchat"'), true);
-  assert.equal(sectionsSource.includes('format: "Coming soon"'), true);
-  assert.equal(sectionsSource.includes("Expanding platform support"), true);
+  // 3cce50a removed the Snapchat "coming soon" card: unsupported platforms are not advertised.
+  assert.equal(sectionsSource.includes("Snapchat"), false);
+  assert.equal(sectionsSource.includes('format: "Coming soon"'), false);
+  assert.equal(sectionsSource.includes("comingSoon: true"), false);
   assert.equal(pageSource.includes("creator operating system"), false);
   assert.equal(pageSource.includes("ongoing BI"), false);
   assert.equal(pageSource.includes("upload anything"), false);
@@ -84,8 +85,11 @@ test("billing page explains workspace-based reports and ownership versus Pro val
   );
   assert.equal(source.includes("Full-history analysis across eligible uploads"), true);
   assert.equal(source.includes("Owned purchased reports"), true);
-  assert.equal(source.includes("Ongoing dashboard monitoring"), true);
-  assert.equal(source.includes("continuous monitoring"), true);
+  // 3cce50a replaced the "monitoring" claims with what the product computes.
+  assert.equal(source.includes("Always-current dashboard across your uploads"), true);
+  assert.equal(source.includes("what-changed comparisons, and an always-current dashboard"), true);
+  assert.equal(source.includes("Ongoing dashboard monitoring"), false);
+  assert.equal(source.includes("continuous monitoring"), false);
   assert.equal(source.includes("Included at a glance"), true);
   assert.equal(source.includes("Full report"), true);
   assert.equal(source.includes("Ongoing monitoring"), true);

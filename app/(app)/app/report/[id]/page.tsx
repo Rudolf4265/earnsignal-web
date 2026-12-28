@@ -53,6 +53,7 @@ import { buildReportSourceRoleLine, rewriteReportSnapshotCoverageNote } from "@/
 import { buildReportFraming, formatIncludedSourceCountLabel, normalizePlatformsIncluded } from "@/src/lib/report/source-labeling";
 import { buildReportWowSummaryViewModel, type ReportWowSummaryViewModel } from "@/src/lib/report/wow-summary-view-model";
 import { buildRevenueExplanation, isDataCompletenessAction } from "@/src/lib/report/premium-narrative";
+import { buildReportNarrativePageModel, platformDisplayName } from "@/src/lib/report/report-narrative";
 import { ReportAudienceGrowthSection } from "./_components/ReportAudienceGrowthSection";
 import { ReportStrengthsRisksSection } from "./_components/ReportStrengthsRisksSection";
 import { PostReportFeedbackCard } from "./_components/PostReportFeedbackCard";
@@ -1105,8 +1106,17 @@ function buildMethodologyLines(input: {
   presentation: ReportDetailPresentationModel;
   report: ReportDetail;
   sourceCountLabel: string | null;
+  includeAppendix?: boolean;
+  extraLines?: Array<string | null>;
+  /** The backend's own description of the period covered; replaces the fixed "Combined history" label. */
+  periodLabel?: string | null;
 }): string[] {
-  const appendixText = input.presentation.appendixSections.flatMap((section) => [...section.paragraphs, ...section.bullets]);
+  // The appendix carries internal fields ("Data Quality Status: processing").
+  // Reports with a backend-written narrative leave it out.
+  const appendixText =
+    input.includeAppendix === false
+      ? []
+      : input.presentation.appendixSections.flatMap((section) => [...section.paragraphs, ...section.bullets]);
   const sourceNames = input.report.platformsIncluded.join(", ");
   const sourceRoleLine = buildReportSourceRoleLine(input.report.platformsIncluded);
   const snapshotCoverageLine = rewriteReportSnapshotCoverageNote(input.report.snapshotCoverageNote);
@@ -1114,12 +1124,17 @@ function buildMethodologyLines(input: {
   return dedupeLines([
     input.sourceCountLabel ? `Included sources: ${input.sourceCountLabel}${sourceNames ? ` (${sourceNames})` : ""}.` : null,
     sourceRoleLine,
-    input.presentation.displayContext.historyLabel ? `History window: ${input.presentation.displayContext.historyLabel}.` : null,
+    input.periodLabel
+      ? `Period covered: ${input.periodLabel}.`
+      : input.presentation.displayContext.historyLabel
+        ? `History window: ${input.presentation.displayContext.historyLabel}.`
+        : null,
     snapshotCoverageLine,
     input.report.youtubeContributionMode === "content_only"
       ? "YouTube contributes content performance only in this report. Revenue from YouTube is not included in business metrics."
       : null,
     input.presentation.audienceGrowth?.trustNote ?? null,
+    ...(input.extraLines ?? []),
     ...appendixText,
   ]).slice(0, 6);
 }
@@ -1477,6 +1492,11 @@ export default function ReportPage() {
     () => (presentation ? buildReportFreeTeaserViewModel(presentation) : null),
     [presentation],
   );
+  // The backend's written report. When a report carries one, this page shows
+  // it and writes no headline, finding, opportunity or action of its own.
+  // Reports generated before the narrative existed render as they always did.
+  const narrativeModel = useMemo(() => buildReportNarrativePageModel(state.artifactRaw), [state.artifactRaw]);
+  const narrative = narrativeModel?.narrative ?? null;
   const showFullReportContent = isFounder || canRenderReportDetailReportContent(proSectionGate.wowSummary);
 
   const createdAtLabel = formatReportCreatedAt(state.report?.createdAt ?? state.artifactModel?.createdAt ?? null);
@@ -1507,16 +1527,50 @@ export default function ReportPage() {
       }),
     [presentation?.revenueTrend.narrative, revenueTrend.movementLabel, state.report?.snapshotCoverageNote],
   );
-  const heroHeadline = presentation ? buildHeroHeadline({ model: presentation, wowSummary }) : null;
-  const heroSubline = presentation ? buildHeroSubline({ model: presentation, wowSummary }) : null;
+  const heroHeadline = narrative ? narrative.headline : presentation ? buildHeroHeadline({ model: presentation, wowSummary }) : null;
+  // The composed subline ended in "down -" for a report with no measured trend.
+  const heroSubline = narrative ? null : presentation ? buildHeroSubline({ model: presentation, wowSummary }) : null;
   const hasCoverageNotice = Boolean(presentation?.heroNotice || presentation?.displayContext.businessFramingNote);
   const keyFindings = presentation ? buildKeyFindings(presentation, wowSummary) : [];
   const tierRows = state.artifactRaw ? parseStructuredTierRows(state.artifactRaw) : [];
   const subscriberSignalRows = presentation ? buildSubscriberSignalRows(presentation) : [];
   const spotlight = presentation ? buildSpotlightModel(state.artifactRaw, presentation, wowSummary) : null;
-  const opportunityCards = presentation && state.report ? buildOpportunityCards(presentation, wowSummary, state.report, hasCoverageNotice) : [];
-  const actionPlan = presentation && state.report ? buildActionPlan(presentation, wowSummary, state.report) : [];
-  const methodologyLines = presentation && state.report ? buildMethodologyLines({ presentation, report: state.report, sourceCountLabel }) : [];
+  const opportunityCards: OpportunityCardModel[] = narrative
+    ? narrative.opportunities.map((item) => ({
+        id: item.id,
+        title: item.title,
+        impact: item.estimatedValue,
+        timeframe: item.timeframe,
+        rationale: item.detail || null,
+      }))
+    : presentation && state.report
+      ? buildOpportunityCards(presentation, wowSummary, state.report, hasCoverageNotice)
+      : [];
+  const actionPlan: ActionPlanItem[] = narrative
+    ? narrative.actions.map((item) => ({ id: item.id, title: item.title, rationale: item.detail || null, timeframe: item.timeframe }))
+    : presentation && state.report
+      ? buildActionPlan(presentation, wowSummary, state.report)
+      : [];
+  const businessHealth = narrativeModel?.health ?? null;
+  const narrativeTierRows = narrativeModel?.tierRows ?? [];
+  const methodologyLines =
+    presentation && state.report
+      ? buildMethodologyLines({
+          presentation,
+          report: state.report,
+          sourceCountLabel,
+          includeAppendix: !narrative,
+          periodLabel: narrativeModel?.glance.periodLabel ?? null,
+          extraLines: businessHealth
+            ? [
+                `Business Health score version ${businessHealth.version ?? "1"}. It scores only what this report measured.`,
+                businessHealth.notMeasured.length > 0
+                  ? `Not measured yet, and not counted in the score: ${businessHealth.notMeasured.join(", ")}. These need more than one month of data.`
+                  : null,
+              ]
+            : [],
+        })
+      : [];
   const audienceEmptyState = presentation && state.report ? buildAudienceEmptyState(state.report, presentation.audienceGrowth) : null;
   const snapshotCoverageNote = state.report ? rewriteReportSnapshotCoverageNote(state.report.snapshotCoverageNote) : null;
   const audienceSectionModel =
@@ -1531,8 +1585,15 @@ export default function ReportPage() {
     };
   const strengthsOpportunityLines = dedupeLines([
     ...opportunityCards.map((card) => card.title),
-    wowSummary?.opportunity.finding ?? null,
+    narrative ? null : wowSummary?.opportunity.finding ?? null,
   ]).slice(0, 3);
+  const strengthsRisksModel = narrative
+    ? {
+        available: narrative.strengths.length + narrative.risks.length > 0,
+        strengths: narrative.strengths.map((text, index) => ({ id: `strength-${index + 1}`, text })),
+        risks: narrative.risks.map((text, index) => ({ id: `risk-${index + 1}`, text })),
+      }
+    : wowSummary?.strengthsRisks ?? null;
   const executiveNarrativeLines = (() => {
     const lines = presentation?.executiveSummary ?? [];
     if (!hasCoverageNotice) {
@@ -1546,11 +1607,16 @@ export default function ReportPage() {
 
     return lines.slice(0, 1);
   })();
-  const heroNarrative = dedupeLines([
-    wowSummary?.summarySentence ?? null,
-    ...executiveNarrativeLines,
-  ]).slice(0, 2);
+  // With a narrative: its summary, whole and once. The old path showed one
+  // backend paragraph twice with template sentences appended.
+  const heroNarrative = narrative
+    ? narrative.summary
+    : dedupeLines([wowSummary?.summarySentence ?? null, ...executiveNarrativeLines]).slice(0, 2);
   const topPlatformShare = presentation ? getTopPlatformShare(presentation) : null;
+  // Sections are numbered in the order they are actually rendered, so a
+  // report without an audience source no longer skips from 5 to 7.
+  let renderedSectionCount = 0;
+  const nextSectionNumber = (): string => String((renderedSectionCount += 1));
   const concentrationTone = presentation?.platformMix.concentrationScore != null ? concentrationRiskTone(presentation.platformMix.concentrationScore) : null;
 
   return (
@@ -1606,6 +1672,16 @@ export default function ReportPage() {
                           {paragraph}
                         </p>
                       ))}
+                      {narrative && narrative.keyPoints.length > 0 ? (
+                        <ul className="space-y-2 pt-1" data-testid="report-key-points">
+                          {narrative.keyPoints.map((point) => (
+                            <li key={point} className="flex items-start gap-2.5 text-sm leading-7 text-brand-text-secondary">
+                              <span className="mt-[0.8rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-accent-blue/80" aria-hidden="true" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                     </article>
                   ) : null}
 
@@ -1668,7 +1744,17 @@ export default function ReportPage() {
                   className="mt-8 flex flex-wrap divide-y divide-brand-border/60 border-y border-brand-border/70 text-brand-text-primary md:divide-x md:divide-y-0 md:divide-brand-border/60"
                   data-testid="report-hero-at-a-glance"
                 >
-                  {[
+                  {(narrativeModel
+                    ? [
+                        { label: "Revenue", value: getHeroMetric(presentation, "net_revenue")?.value ?? "$--" },
+                        { label: "Subscribers", value: getSubscriberMetric(presentation, ["subscribers"])?.value ?? "—" },
+                        // A change that was not measured is said to be not measured, never shown as a direction.
+                        { label: "Growth", value: narrativeModel.glance.growthLabel },
+                        // A share of income, as a percentage. The old tile printed a 0-100 risk score with a % sign.
+                        { label: "Largest platform", value: narrativeModel.glance.largestPlatformLabel ?? "—" },
+                        ...(businessHealth ? [{ label: "Business Health", value: businessHealth.scoreLabel }] : []),
+                      ]
+                    : [
                     { label: "Revenue", value: getHeroMetric(presentation, "net_revenue")?.value ?? "$--" },
                     { label: "Subscribers", value: getSubscriberMetric(presentation, ["subscribers"])?.value ?? "—" },
                     { label: "Growth", value: wowSummary?.kpiCards[2]?.value ?? "—" },
@@ -1679,7 +1765,7 @@ export default function ReportPage() {
                           ? `${Math.round(presentation.platformMix.concentrationScore)}% ${concentrationTone.label.toLowerCase()}`
                           : topPlatformShare?.shareLabel ?? "—",
                     },
-                  ].map((item) => (
+                  ]).map((item) => (
                     <div key={item.label} className="min-w-[180px] flex-1 px-0 py-4 md:px-5">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-text-muted">{item.label}</p>
                       <p className="mt-2 text-[1.55rem] font-semibold tracking-[-0.02em] text-brand-text-primary">{item.value}</p>
@@ -1692,11 +1778,21 @@ export default function ReportPage() {
             {showFullReportContent ? (
               <>
                 <DocumentSection
-                  number="1"
+                  number={nextSectionNumber()}
                   title="Key findings"
                   subtitle="The business facts that matter most in this snapshot."
                   testId="report-key-findings"
                 >
+                  {narrative ? (
+                    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
+                      {narrative.findings.map((finding) => (
+                        <article key={finding.id} className="border-b border-brand-border/60 pb-6" data-testid="report-narrative-finding">
+                          <h2 className="text-lg font-semibold leading-snug text-brand-text-primary">{finding.title}</h2>
+                          {finding.detail ? <p className="mt-2 text-sm leading-7 text-brand-text-secondary">{finding.detail}</p> : null}
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
                   <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
                     {keyFindings.map((finding) => (
                       <article key={finding.id} className="border-b border-brand-border/60 pb-6">
@@ -1707,12 +1803,17 @@ export default function ReportPage() {
                       </article>
                     ))}
                   </div>
+                  )}
                 </DocumentSection>
 
                 <DocumentSection
-                  number="2"
+                  number={nextSectionNumber()}
                   title="Revenue overview"
-                  subtitle={presentation.displayContext.historyLabel || "How revenue moved across the tracked history window."}
+                  subtitle={
+                    narrativeModel?.glance.periodLabel ||
+                    presentation.displayContext.historyLabel ||
+                    "How revenue moved across the tracked history window."
+                  }
                 >
                   <div className="space-y-6">
                     <div className={`${reportDocumentPanelClassName} p-4 sm:p-5`}>
@@ -1732,20 +1833,72 @@ export default function ReportPage() {
                         <RevenueTrendChart points={revenueTrend.points} />
                       ) : (
                         <div className="rounded-[1rem] border border-dashed border-brand-border-strong/65 bg-brand-panel-muted/55 px-4 py-5">
-                          <p className="text-sm text-brand-text-muted">Trend chart data was not included in this export.</p>
+                          <p className="text-sm text-brand-text-muted">
+                            {narrative
+                              ? "A trend line needs more than one month of data. Upload next month's export to start one."
+                              : "Trend chart data was not included in this export."}
+                          </p>
                         </div>
                       )}
                     </div>
+                    {narrative ? null : (
                     <article className="max-w-3xl space-y-2" data-testid="report-revenue-interpretation">
                       <p className="text-sm leading-7 text-brand-text-secondary">
                         {`${revenueExplanation.whatHappened} ${revenueExplanation.whyItMatters} ${revenueExplanation.whatToWatch}`}
                       </p>
                     </article>
+                    )}
                   </div>
                 </DocumentSection>
 
+                {businessHealth ? (
+                  <DocumentSection
+                    number={nextSectionNumber()}
+                    title="Business health"
+                    subtitle="How durable and balanced your income is today, scored only on what this report measured."
+                    testId="report-business-health"
+                  >
+                    <div className="space-y-6">
+                      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+                        <p className="text-[2.4rem] font-semibold leading-none tracking-[-0.04em] text-brand-text-primary" data-testid="report-business-health-score">
+                          {businessHealth.scoreLabel}
+                        </p>
+                        {businessHealth.bandLabel ? <p className="text-lg font-semibold text-brand-text-primary">{businessHealth.bandLabel}</p> : null}
+                        {businessHealth.confidence ? (
+                          <p className="text-sm text-brand-text-muted">Confidence in this score: {businessHealth.confidence}</p>
+                        ) : null}
+                      </div>
+                      <div className={reportDocumentTableClassName}>
+                        <table className="min-w-full divide-y divide-brand-border/60">
+                          <thead className="bg-brand-panel-muted/55">
+                            <tr className="text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-text-muted">
+                              <th className="px-4 py-3">What we scored</th>
+                              <th className="px-4 py-3">Score</th>
+                              <th className="px-4 py-3">What your data shows</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-brand-border/55 bg-transparent">
+                            {businessHealth.measured.map((component) => (
+                              <tr key={component.key} className="text-sm text-brand-text-secondary" data-testid="report-business-health-component">
+                                <td className="px-4 py-3 font-semibold text-brand-text-primary">{component.label}</td>
+                                <td className="px-4 py-3">{component.scoreLabel}</td>
+                                <td className="px-4 py-3">{component.valueLabel}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {businessHealth.notMeasured.length > 0 ? (
+                        <p className="max-w-3xl text-sm leading-7 text-brand-text-muted" data-testid="report-business-health-not-measured">
+                          Not measured yet, and not counted in the score: {businessHealth.notMeasured.join(", ")}. These need more than one month of data.
+                        </p>
+                      ) : null}
+                    </div>
+                  </DocumentSection>
+                ) : null}
+
                 <DocumentSection
-                  number="3"
+                  number={nextSectionNumber()}
                   title="Platform concentration"
                   subtitle="Where revenue is coming from now, and how exposed the business still is to one source leading the mix."
                   testId="report-platform-mix"
@@ -1759,8 +1912,8 @@ export default function ReportPage() {
                             <article key={row.platform} className="space-y-2.5" data-testid="report-platform-mix-row">
                               <div className="flex flex-wrap items-end justify-between gap-3">
                                 <div>
-                                  <p className="text-base font-semibold text-brand-text-primary">{toTitleCase(row.platform)}</p>
-                                  <p className="mt-1 text-sm text-brand-text-secondary">{platformShareBandLabel(index, sharePct)}</p>
+                                  <p className="text-base font-semibold text-brand-text-primary">{platformDisplayName(row.platform)}</p>
+                                  {narrative ? null : <p className="mt-1 text-sm text-brand-text-secondary">{platformShareBandLabel(index, sharePct)}</p>}
                                 </div>
                                 <div className="text-right">
                                   <p className="text-base font-semibold text-brand-text-primary">{formatCurrencyLabel(row.revenue) ?? "$0"}</p>
@@ -1781,7 +1934,18 @@ export default function ReportPage() {
                       <p className="text-sm leading-7 text-brand-text-secondary">{presentation.platformMix.highlights[0] ?? "Platform mix detail is limited in this report."}</p>
                     )}
 
-                    {presentation.platformMix.concentrationScore != null && concentrationTone ? (
+                    {narrativeModel ? (
+                      narrativeModel.glance.platformRiskText ? (
+                        <div className="max-w-3xl space-y-2 pt-2" data-testid="report-platform-risk">
+                          {narrativeModel.riskLabels?.platformConcentration ? (
+                            <p className="text-sm font-semibold text-brand-text-primary">
+                              Dependence on one platform: {narrativeModel.riskLabels.platformConcentration}
+                            </p>
+                          ) : null}
+                          <p className="text-sm leading-7 text-brand-text-secondary">{narrativeModel.glance.platformRiskText}</p>
+                        </div>
+                      ) : null
+                    ) : presentation.platformMix.concentrationScore != null && concentrationTone ? (
                       <div className="max-w-3xl space-y-4 pt-2">
                         <div className="flex flex-wrap items-center gap-3">
                           <p className="text-sm font-semibold text-brand-text-primary">
@@ -1826,12 +1990,52 @@ export default function ReportPage() {
                 </DocumentSection>
 
                 <DocumentSection
-                  number="4"
+                  number={nextSectionNumber()}
                   title="Subscriber structure"
-                  subtitle="Subscriber-level depth is limited in this upload, so this section focuses on the stable signals available here: paid subscribers, ARPU, and churn where the export supports it."
+                  subtitle={
+                    narrativeTierRows.length > 0
+                      ? "Your membership tiers: who pays what, and where payments are being declined."
+                      : "Subscriber-level depth is limited in this upload, so this section focuses on the stable signals available here: paid subscribers, ARPU, and churn where the export supports it."
+                  }
                   testId="report-subscriber-structure"
                 >
-                  {tierRows.length > 0 ? (
+                  {narrativeTierRows.length > 0 ? (
+                    <div className="space-y-5">
+                      <div className={reportDocumentTableClassName}>
+                        <table className="min-w-full divide-y divide-brand-border/60" data-testid="report-tier-table">
+                          <thead className="bg-brand-panel-muted/55">
+                            <tr className="text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-text-muted">
+                              <th className="px-4 py-3">Tier</th>
+                              <th className="px-4 py-3">Price</th>
+                              <th className="px-4 py-3">Active members</th>
+                              <th className="px-4 py-3">Monthly revenue</th>
+                              <th className="px-4 py-3">Share of tier income</th>
+                              <th className="px-4 py-3">Declined payments</th>
+                              <th className="px-4 py-3">Share of all declined</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-brand-border/55 bg-transparent">
+                            {narrativeTierRows.map((row) => (
+                              <tr key={row.id} className="text-sm text-brand-text-secondary" data-testid="report-tier-row">
+                                <td className="px-4 py-3 font-semibold text-brand-text-primary">{row.tier}</td>
+                                <td className="px-4 py-3">{row.price}</td>
+                                <td className="px-4 py-3">{row.members}</td>
+                                <td className="px-4 py-3">{row.monthlyRevenue}</td>
+                                <td className="px-4 py-3">{row.revenueShare}</td>
+                                <td className="px-4 py-3">{row.declined}</td>
+                                <td className="px-4 py-3">{row.declinedShare}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {narrativeModel?.glance.churnRiskText ? (
+                        <p className="max-w-3xl text-sm leading-7 text-brand-text-secondary" data-testid="report-churn-risk">
+                          {narrativeModel.glance.churnRiskText}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : tierRows.length > 0 ? (
                     <div className={reportDocumentTableClassName}>
                       <table className="min-w-full divide-y divide-brand-border/60">
                         <thead className="bg-brand-panel-muted/55">
@@ -1873,7 +2077,8 @@ export default function ReportPage() {
                             <tr key={row.id} className="text-sm text-brand-text-secondary">
                               <td className="px-4 py-3 font-semibold text-brand-text-primary">{row.label}</td>
                               <td className="px-4 py-3">{row.value}</td>
-                              <td className="px-4 py-3">{row.note ?? "Tier-level detail was not included in this export."}</td>
+                              {/* A missing note is a dash. The old default claimed the export had no tier detail, including when it did. */}
+                              <td className="px-4 py-3">{row.note ?? "—"}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1882,8 +2087,9 @@ export default function ReportPage() {
                   )}
                 </DocumentSection>
 
+                {narrative ? null : (
                 <DocumentSection
-                  number="5"
+                  number={nextSectionNumber()}
                   title="Revenue concentration"
                   subtitle="What the lead platform means for the business, not just the revenue mix."
                   testId="report-revenue-concentration"
@@ -1905,10 +2111,12 @@ export default function ReportPage() {
                     )}
                   </div>
                 </DocumentSection>
+                )}
 
-                {presentation.audienceGrowth || audienceEmptyState ? (
+                {/* Beside a written report, an audience section appears only when an audience source was included. */}
+                {presentation.audienceGrowth || (audienceEmptyState && !narrative) ? (
                   <DocumentSection
-                    number="6"
+                    number={nextSectionNumber()}
                     title="Audience signals"
                     subtitle="Discovery and engagement signals that can feed paid channels over time."
                     testId="report-audience-signals"
@@ -1917,22 +2125,22 @@ export default function ReportPage() {
                   </DocumentSection>
                 ) : null}
 
-                {wowSummary ? (
+                {strengthsRisksModel?.available ? (
                   <DocumentSection
-                    number="7"
+                    number={nextSectionNumber()}
                     title="Strengths, risks, and opportunities"
                     subtitle="What looks solid, what looks fragile, and where there is room to improve."
                   >
-                    <ReportStrengthsRisksSection model={wowSummary.strengthsRisks} opportunities={strengthsOpportunityLines} />
+                    <ReportStrengthsRisksSection model={strengthsRisksModel} opportunities={strengthsOpportunityLines} />
                   </DocumentSection>
                 ) : null}
 
                 {opportunityCards.length > 0 ? (
                   <DocumentSection
-                    number="8"
+                    number={nextSectionNumber()}
                     title="Opportunities"
                     subtitle={
-                      hasCoverageNotice
+                      hasCoverageNotice && !narrative
                         ? "These are the clearest business moves supported by the current data. They stay directional until more history is available."
                         : "These are the clearest business moves supported by the current data."
                     }
@@ -1966,7 +2174,7 @@ export default function ReportPage() {
                 ) : null}
 
                 <DocumentSection
-                  number="9"
+                  number={nextSectionNumber()}
                   title="Action plan"
                   subtitle="What to do next, in order."
                   testId="report-what-to-do-next"
@@ -1998,11 +2206,16 @@ export default function ReportPage() {
                       ))}
                     </ol>
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] border border-brand-border/70 bg-[linear-gradient(165deg,rgba(19,41,80,0.74),rgba(16,32,67,0.86))] px-4 py-3">
+                      {/* The written report's action plan already says what to upload and when. */}
+                      {narrative ? (
+                        <p className="text-sm leading-7 text-brand-text-secondary">Add or refresh your data in the workspace.</p>
+                      ) : (
                       <p className="text-sm leading-7 text-brand-text-secondary">
                         {presentation.platformMix.platformsConnected !== null && presentation.platformMix.platformsConnected <= 1
                           ? "Bringing in one more source before the next run will give the business a fuller read."
                           : "When the next cycle closes, upload a fresh pull so the next read reflects what actually changed in the business."}
                       </p>
+                      )}
                       <Link
                         href="/app/data"
                         data-testid="report-return-to-workspace"
@@ -2015,7 +2228,7 @@ export default function ReportPage() {
                 </DocumentSection>
 
                 <DocumentSection
-                  number="10"
+                  number={nextSectionNumber()}
                   title="Methodology"
                   subtitle="Included sources, current coverage, and what this report can and cannot measure."
                   testId="report-methodology"

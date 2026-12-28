@@ -12,7 +12,7 @@ import { SkeletonBlock } from "../../../_components/ui/skeleton";
 import { buttonClassName } from "@/src/components/ui/button";
 import { StatusPill } from "@/src/components/ui/status-pill";
 import { createReportRun, getReportErrorMessage, type CreateReportRunAnalysisWindow } from "@/src/lib/api/reports";
-import { clearWorkspaceData, fetchWorkspaceDataSources, removeWorkspaceSource, type WorkspaceDataSourcesResponse } from "@/src/lib/api/workspace";
+import { clearWorkspaceData, fetchWorkspaceDataSources, removeWorkspaceSource, type WorkspaceAdditionalIncomeSource, type WorkspaceDataSourcesResponse } from "@/src/lib/api/workspace";
 import { getSourceManifest, type UploadPlatform } from "@/src/lib/api/upload";
 import { buildWorkspaceReportState } from "@/src/lib/workspace/report-run-state";
 import { resolveWorkspaceReportWindowPolicy } from "@/src/lib/workspace/report-window-policy";
@@ -31,6 +31,7 @@ import {
 } from "@/src/lib/upload/platform-metadata";
 import { useEntitlementState } from "../../../_components/use-entitlement-state";
 import { PlatformPayoutsSection } from "@/src/components/upload/platform-payouts-section";
+import { DEALS_FILE_LABEL, DEALS_TEMPLATE_HREF } from "@/src/lib/upload/platform-detector";
 import type { ReportDetailProSectionMode } from "@/src/lib/report/detail-gating";
 
 type UploadPhase = 1 | 2 | 3;
@@ -64,14 +65,16 @@ type SourceListSectionProps = {
 
 // ─── Platform logos shown in Phase 1 intro ───────────────────────────────────
 
-// Launch scope (2026-12-28).
-//
-// The "Additional income" step is off. A sponsorship CSV uploaded there was
-// accepted with "will be included in the next report" and never reached one: a
-// report run reads only the five platform sources. The step also holds the
-// typed platform payouts, which no creator has used and no report has been
-// checked with. Turn this on again only together with a report that shows both.
-const ADDITIONAL_INCOME_STEP_ENABLED: boolean = false;
+// The "Additional income" step takes one file: the deals template (brand deals,
+// sponsorships, other income). It was off for a day (2026-12-28) because the
+// file was accepted and never reached a report, the page could not recognise
+// the template it asked for, and Continue stayed disabled after an upload.
+// All three are fixed together with the backend's `additional_income`.
+const ADDITIONAL_INCOME_STEP_ENABLED: boolean = true;
+
+// Typed platform payouts stay off: no creator has used them and no report has
+// been checked with them. They come back with the tax estimate, which needs them.
+const PLATFORM_PAYOUTS_ENABLED: boolean = false;
 
 // TikTok is labelled Beta: it has only been checked with our own test files,
 // and the one-archive TikTok download in those files is refused at upload.
@@ -226,11 +229,62 @@ function Phase1Intro({ connectedPlatformIds }: { connectedPlatformIds?: Readonly
 
 // ─── Phase 2: income gate ────────────────────────────────────────────────────
 
+function DealsFileRow({
+  file,
+  onReplace,
+  onRemove,
+}: {
+  file: WorkspaceAdditionalIncomeSource;
+  onReplace?: () => void;
+  onRemove: () => void;
+}) {
+  const status =
+    file.state === "ready" ? "Ready" : file.state === "processing" ? "Processing" : "Needs another upload";
+  return (
+    <div
+      className="flex flex-col gap-3 rounded-2xl border border-white/8 bg-white/[0.02] px-4 py-4 md:flex-row md:items-center md:justify-between"
+      data-testid="workspace-deals-file-row"
+    >
+      <div className="min-w-0 space-y-1">
+        <h3 className="truncate text-sm font-semibold text-white">{DEALS_FILE_LABEL}</h3>
+        <p className="truncate text-xs leading-5 text-slate-400">
+          {file.filename ?? "Deals file"}
+          {file.state === "ready" ? " · shown beside your subscription income in the next report" : ""}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 md:justify-end">
+        <StatusPill variant={file.state === "ready" ? "good" : file.state === "processing" ? "neutral" : "warn"} className="text-[11px] tracking-wide">
+          {status}
+        </StatusPill>
+        {onReplace ? (
+          <button
+            type="button"
+            onClick={onReplace}
+            className="text-sm font-medium text-slate-300 underline underline-offset-4 transition hover:text-white"
+          >
+            Replace
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={onRemove}
+          className="text-sm font-medium text-rose-400/70 underline underline-offset-4 transition hover:text-rose-300"
+          aria-label="Remove brand deals file"
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function IncomeGate({
   answer,
+  hasFile,
   onAnswer,
 }: {
   answer: "yes" | "no" | null;
+  hasFile: boolean;
   onAnswer: (v: "yes" | "no") => void;
 }) {
   return (
@@ -243,8 +297,12 @@ function IncomeGate({
         <h2 className="text-xl font-semibold text-white">Additional income</h2>
       </div>
       <p className="text-sm leading-6 text-slate-400">
-        Think sponsorships, brand deals, or direct payments — income not tied to a platform account.
-        This gets blended into your total earnings in the report.
+        Brand deals, sponsorships and other payments that do not come through a platform account.
+        Your report shows this income beside your subscription income and never adds the two together.{" "}
+        <a href={DEALS_TEMPLATE_HREF} download className="text-slate-300 underline underline-offset-4 transition hover:text-white">
+          Download the template
+        </a>
+        .
       </p>
       <div className="mt-4 flex gap-3">
         <button
@@ -257,7 +315,7 @@ function IncomeGate({
               : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.07] hover:text-white",
           ].join(" ")}
         >
-          Yes — upload a CSV
+          {hasFile ? "Yes — replace my deals file" : "Yes — upload my deals file"}
         </button>
         <button
           type="button"
@@ -269,7 +327,7 @@ function IncomeGate({
               : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.07] hover:text-white",
           ].join(" ")}
         >
-          No, skip this step
+          {hasFile ? "No, keep what I have" : "No, skip this step"}
         </button>
       </div>
     </section>
@@ -1024,10 +1082,9 @@ export default function DataUploadPage() {
   );
 
   // Whether Additional Income has been uploaded — gates Phase 2 → 3 when answer is "yes"
-  const incomeSourceConnected = useMemo(
-    () => sourceListItems.some((item) => item.id === "other" && item.status !== "not_connected"),
-    [sourceListItems],
-  );
+  // The deals file is not a platform source, so it never appears in sourceListItems.
+  const dealsFile = workspaceDataSources === "loading" ? null : workspaceDataSources?.additionalIncome ?? null;
+  const incomeSourceConnected = dealsFile?.state === "ready";
 
   const readyBanner = useMemo(
     () =>
@@ -1047,8 +1104,9 @@ export default function DataUploadPage() {
 
   const readyBannerNote = workspaceReportState.canRunReport ? reportWindowPolicy.summaryNote ?? readyBanner.note : readyBanner.note;
 
-  const canProceedPhase2 =
-    incomeAnswer === "no" || (incomeAnswer === "yes" && incomeSourceConnected);
+  // "No" always continues. So does a deals file that is ready, whether it was
+  // uploaded a moment ago or on an earlier visit.
+  const canProceedPhase2 = incomeAnswer === "no" || incomeSourceConnected;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -1132,6 +1190,7 @@ export default function DataUploadPage() {
         <>
           <IncomeGate
             answer={incomeAnswer}
+            hasFile={Boolean(dealsFile)}
             onAnswer={(v) => {
               setIncomeAnswer(v);
               if (v === "yes") {
@@ -1163,7 +1222,11 @@ export default function DataUploadPage() {
             </div>
           )}
 
-          <PlatformPayoutsSection mode={platformPayoutsMode} />
+          {dealsFile ? (
+            <DealsFileRow file={dealsFile} onRemove={() => void handleRemoveSource("other" as UploadPlatform)} />
+          ) : null}
+
+          {PLATFORM_PAYOUTS_ENABLED ? <PlatformPayoutsSection mode={platformPayoutsMode} /> : null}
 
           <div className="flex items-center justify-between">
             <button
@@ -1211,6 +1274,17 @@ export default function DataUploadPage() {
             onRemove={(platform) => void handleRemoveSource(platform)}
           />
 
+          {ADDITIONAL_INCOME_STEP_ENABLED && dealsFile ? (
+            <DealsFileRow
+              file={dealsFile}
+              onReplace={() => {
+                setIncomeAnswer("yes");
+                setIncomeUploaderNonce((n) => n + 1);
+                setUploadPhase(2);
+              }}
+              onRemove={() => void handleRemoveSource("other" as UploadPlatform)}
+            />
+          ) : null}
 
           {runReportError ? (
             <p className="text-sm text-rose-300" data-testid="staged-run-report-error">

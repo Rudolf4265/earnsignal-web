@@ -24,7 +24,7 @@ import {
 import type { WorkspaceDataSource } from "@/src/lib/api/workspace";
 import { detectPatreonExportType } from "@/src/lib/upload/patreon-csv-detector";
 import { detectInstagramExportType } from "@/src/lib/upload/instagram-csv-detector";
-import { detectPlatformFromFile, PLATFORM_EXPORT_LINKS } from "@/src/lib/upload/platform-detector";
+import { DEALS_TEMPLATE_HREF, detectPlatformFromFile, PLATFORM_EXPORT_LINKS } from "@/src/lib/upload/platform-detector";
 import { inspectZipArchiveBuffer, isZipUploadCandidate, toZipUploadRejection } from "@/src/lib/upload/zip-intake";
 import { buildReportDetailPathOrIndex } from "@/src/lib/report/path";
 import type { WorkspaceReportState } from "@/src/lib/workspace/report-run-state";
@@ -327,10 +327,17 @@ function isFileDragPayload(dataTransfer?: DataTransfer | null): boolean {
   return Array.from(dataTransfer?.types ?? []).includes("Files");
 }
 
+const DEALS_FILE_ADDED_MESSAGE =
+  "Your next report shows this income beside your subscription income. Paid and delivered deals count; booked deals are listed as not yet paid.";
+
 function buildUploadRecognitionMessage(
   source: WorkspaceDataSource | null | undefined,
   selectedPlatformCard: UploadPlatformCardMetadata | null,
+  platform: UploadPlatform | null = null,
 ): string {
+  if (platform === "other") {
+    return DEALS_FILE_ADDED_MESSAGE;
+  }
   const platformId = source?.platform ?? selectedPlatformCard?.id ?? null;
   if (platformId === "instagram" || platformId === "tiktok") {
     return "Included in your next report and used to generate growth insights.";
@@ -376,12 +383,17 @@ function UploadFlowHeader({ incomeMode = false }: { incomeMode?: boolean }) {
         <div>
           <h2 className="text-2xl font-semibold text-white">Upload your additional income</h2>
           <p className="mt-1 text-sm text-slate-400">
-            Drop a CSV with sponsorships, brand deals, or other income not tied to a platform account.
+            Fill in the template with one row per deal, then drop it here. Keep the twelve columns as they are: same names, same order.
           </p>
         </div>
-        <Link href="/app/help#upload-guide" className="text-sm font-medium text-slate-300 underline underline-offset-4 transition hover:text-white">
-          CSV format guide
-        </Link>
+        <a
+          href={DEALS_TEMPLATE_HREF}
+          download
+          data-testid="deals-template-download"
+          className="text-sm font-medium text-slate-300 underline underline-offset-4 transition hover:text-white"
+        >
+          Download the template
+        </a>
       </div>
     );
   }
@@ -615,8 +627,11 @@ export default function UploadStepper({
     setIsDetecting(true);
     void detectPlatformFromFile(nextFile)
       .then((result) => {
-        setDetectionResult(result);
-        setPlatform(result.platform);
+        // The additional income step takes the deals template and nothing else:
+        // a platform export dropped here would otherwise replace that platform's source.
+        const accepted = incomeMode && result.platform !== "other" ? { ...result, platform: null, isKnownUnsupported: false } : result;
+        setDetectionResult(accepted);
+        setPlatform(accepted.platform);
         setIsDetecting(false);
       })
       .catch(() => {
@@ -624,7 +639,7 @@ export default function UploadStepper({
         setPlatform(null);
         setIsDetecting(false);
       });
-  }, []);
+  }, [incomeMode]);
 
   const clearDragState = useCallback(() => {
     dragDepthRef.current = 0;
@@ -782,7 +797,7 @@ export default function UploadStepper({
 
       if (mapped.status === "ready") {
         clearCurrentReport();
-        setStatusMsg(mapped.message ?? buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard));
+        setStatusMsg(mapped.message ?? buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard, platform));
         setStep("done");
         setError(null);
         setReasonCode(null);
@@ -1326,7 +1341,7 @@ export default function UploadStepper({
               data-testid="upload-completed-summary"
             >
               <p className="text-xs text-current/80">
-                {buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard)}
+                {buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard, platform)}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {showWorkspaceLoadingGuard ? (
@@ -1490,18 +1505,32 @@ export default function UploadStepper({
                     <p className="text-sm font-semibold text-white">
                       {PLATFORM_EXPORT_LINKS[detectionResult.platform]?.label ?? detectionResult.label} detected
                     </p>
-                    <p className="text-xs text-slate-500">{Math.round(detectionResult.confidence * 100)}% confidence</p>
+                    <p className="text-xs text-slate-500">
+                      {detectionResult.platform === "other" ? "Matches the template" : `${Math.round(detectionResult.confidence * 100)}% confidence`}
+                    </p>
                   </div>
                   <span className="ml-auto shrink-0 text-sm text-emerald-400">✓</span>
                 </div>
               </div>
             ) : (
               <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4" data-testid="upload-detection-unknown">
-                <p className="text-sm font-medium text-slate-300">Format not recognized</p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Make sure you&apos;re uploading a supported export.{" "}
-                  <Link href="/app/help#upload-guide" className="text-slate-400 underline underline-offset-2 transition hover:text-white">See upload guide</Link>.
-                </p>
+                {incomeMode ? (
+                  <>
+                    <p className="text-sm font-medium text-slate-300">This is not the brand deals template</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      This step takes one file: the template, with its twelve columns unchanged (same names, same order).{" "}
+                      <a href={DEALS_TEMPLATE_HREF} download className="text-slate-400 underline underline-offset-2 transition hover:text-white">Download the template</a>.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm font-medium text-slate-300">Format not recognized</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Make sure you&apos;re uploading a supported export.{" "}
+                      <Link href="/app/help#upload-guide" className="text-slate-400 underline underline-offset-2 transition hover:text-white">See upload guide</Link>.
+                    </p>
+                  </>
+                )}
               </div>
             )
           ) : file ? (
@@ -1587,8 +1616,8 @@ export default function UploadStepper({
         <div className="space-y-5">
           {processingStatus === "validated" ? (
             <>
-              <InlineAlert variant="info" title={`${selectedPlatformCard?.label ?? "Source"} staged`} data-testid="upload-terminal-validated">
-                {buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard)}
+              <InlineAlert variant="info" title={`${platform === "other" ? "Brand deals file" : selectedPlatformCard?.label ?? "Source"} staged`} data-testid="upload-terminal-validated">
+                {buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard, platform)}
               </InlineAlert>
               <div className="flex flex-wrap gap-2">
                 {showWorkspaceLoadingGuard ? (
@@ -1609,10 +1638,10 @@ export default function UploadStepper({
                   onClick={resetFlow}
                   className="rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/[0.05] hover:text-white"
                 >
-                  Add another source
+                  {incomeMode ? "Upload a different deals file" : "Add another source"}
                 </button>
               </div>
-              {showWorkspaceRunReportReminder ? (
+              {showWorkspaceRunReportReminder && !incomeMode ? (
                 <p className="text-xs text-slate-500">Review your staged sources below, then run the report from the final step.</p>
               ) : null}
               {showWorkspaceNeedsReportDrivingSource ? (
@@ -1623,11 +1652,13 @@ export default function UploadStepper({
             </>
           ) : (
             <>
-              <InlineAlert variant="success" title={`${selectedPlatformCard?.label ?? "Source"} added successfully`} data-testid="upload-terminal-success">
-                <p>{buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard)}</p>
-                <p className="mt-1 text-current/75">
-                  Add more sources to enrich your report, or use the workspace action below.
-                </p>
+              <InlineAlert variant="success" title={`${platform === "other" ? "Brand deals file" : selectedPlatformCard?.label ?? "Source"} added successfully`} data-testid="upload-terminal-success">
+                <p>{buildUploadRecognitionMessage(selectedWorkspaceSource, selectedPlatformCard, platform)}</p>
+                {platform === "other" ? null : (
+                  <p className="mt-1 text-current/75">
+                    Add more sources to enrich your report, or use the workspace action below.
+                  </p>
+                )}
               </InlineAlert>
               <div className="flex flex-wrap gap-2">
                 {showWorkspaceLoadingGuard ? (
@@ -1648,10 +1679,10 @@ export default function UploadStepper({
                   onClick={resetFlow}
                   className="rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/[0.05] hover:text-white"
                 >
-                  Add another source
+                  {incomeMode ? "Upload a different deals file" : "Add another source"}
                 </button>
               </div>
-              {showWorkspaceRunReportReminder ? (
+              {showWorkspaceRunReportReminder && !incomeMode ? (
                 <p className="text-xs text-slate-500">Review your staged sources below, then run the report from the final step.</p>
               ) : null}
               {showWorkspaceNeedsReportDrivingSource ? (

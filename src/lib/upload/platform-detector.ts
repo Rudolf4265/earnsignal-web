@@ -194,6 +194,26 @@ const YOUTUBE_CSV_SIGNATURE_HEADERS = [
   "subscribers",
   "estimated revenue usd",
 ];
+// The deals file (brand deals and other income). The backend accepts this
+// template only with exactly these twelve columns in this order, so the page
+// asks for the same: public/templates/earnsigma-sponsorship-template.csv.
+export const DEALS_TEMPLATE_HEADERS = [
+  "month",
+  "campaign_id",
+  "campaign_name",
+  "brand_name",
+  "platform",
+  "status",
+  "booked_amount",
+  "cash_received_amount",
+  "currency",
+  "cash_received_date",
+  "invoice_id",
+  "notes",
+] as const;
+export const DEALS_TEMPLATE_HREF = "/templates/earnsigma-sponsorship-template.csv";
+export const DEALS_FILE_LABEL = "Brand deals and other income";
+
 const YOUTUBE_CSV_MIN_MATCHES = 3;
 const YOUTUBE_CSV_REQUIRED_HEADER = "watch time hours";
 
@@ -252,6 +272,22 @@ export async function detectPlatformFromFile(file: File): Promise<PlatformDetect
 
       const normalizedHeaders = rawHeaders.map(normalizeH);
       const headerSet = new Set(normalizedHeaders);
+
+      // ── Deals file: the twelve template columns, in the template's order ──
+      // The backend refuses this file with a column missing, added or moved
+      // (checked 2026-12-28), so the page offers it for upload only as it will be accepted.
+      const dealsHeaders = DEALS_TEMPLATE_HEADERS.map(normalizeH);
+      if (
+        normalizedHeaders.length === dealsHeaders.length &&
+        dealsHeaders.every((header, index) => normalizedHeaders[index] === header)
+      ) {
+        return {
+          platform: "other",
+          confidence: 1,
+          label: DEALS_FILE_LABEL,
+          isKnownUnsupported: false,
+        };
+      }
 
       // ── Patreon via existing high-quality detector ──
       const patreonResult = detectPatreonExportType(rawHeaders);

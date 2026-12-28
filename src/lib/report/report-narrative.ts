@@ -201,6 +201,68 @@ export function readBusinessHealthNotScoredReason(artifact: unknown): string | n
   return raw && finite(raw.score) === null ? text(raw.not_scored_reason) : null;
 }
 
+export type AdditionalIncomeRow = { label: string; value: string };
+
+/**
+ * Brand deals and other income from the creator's deals file. Shown beside
+ * subscription income and never added to it: the backend counts paid and
+ * delivered deals, averages them over six months, and lists booked deals apart.
+ */
+export type AdditionalIncome = {
+  /** "Nov 2025 to Apr 2026" */
+  windowLabel: string;
+  /** False when the file has deals but none in the six-month window. */
+  hasIncomeInWindow: boolean;
+  monthlyAverageLabel: string;
+  rows: AdditionalIncomeRow[];
+  /** "$3,600 booked and not yet paid. Not counted above." */
+  pipelineNote: string | null;
+  /** Said when the file's latest paid deal is older than the window. */
+  staleNote: string | null;
+};
+
+export function readAdditionalIncome(artifact: unknown): AdditionalIncome | null {
+  const root = readReportRoot(artifact);
+  const raw = root && isRecord(root.additional_income) ? root.additional_income : null;
+  const windowLabel = raw ? text(raw.window_label) : null;
+  const average = raw ? finite(raw.monthly_average) : null;
+  const total = raw ? finite(raw.window_total) : null;
+  if (!raw || !windowLabel || average === null || total === null) {
+    return null;
+  }
+
+  const windowMonths = Array.isArray(raw.window_months) ? raw.window_months.length : 6;
+  const monthsWithIncome = finite(raw.months_with_income) ?? 0;
+  const pipeline = finite(raw.pipeline_total) ?? 0;
+  const latest = text(raw.latest_income_month_label);
+  const hasIncomeInWindow = total > 0;
+
+  const rows: AdditionalIncomeRow[] = hasIncomeInWindow
+    ? [
+        { label: `Total, ${windowLabel}`, value: currency(total) },
+        { label: "Months with a payment", value: `${Math.round(monthsWithIncome)} of ${windowMonths}` },
+        ...records(raw.top_brands)
+          .slice(0, 3)
+          .map((brand) => ({ label: text(brand.brand), total: finite(brand.total) }))
+          .filter((brand): brand is { label: string; total: number } => brand.label !== null && brand.total !== null)
+          .map((brand) => ({ label: `From ${brand.label}`, value: currency(brand.total) })),
+      ]
+    : [];
+
+  return {
+    windowLabel,
+    hasIncomeInWindow,
+    monthlyAverageLabel: currency(average),
+    rows,
+    pipelineNote: pipeline > 0 ? `${currency(pipeline)} is booked and not yet paid. It is not counted above.` : null,
+    staleNote: hasIncomeInWindow
+      ? null
+      : latest
+        ? `Your deals file shows no paid brand deals in the last six months. The latest was ${latest}.`
+        : "Your deals file shows no paid brand deals in the last six months.",
+  };
+}
+
 export type RiskLevel = "low" | "moderate" | "high";
 export type RiskLabels = { churn: RiskLevel | null; platformConcentration: RiskLevel | null };
 
@@ -340,6 +402,7 @@ export type ReportNarrativePageModel = {
   riskLabels: RiskLabels | null;
   tierRows: TierRow[];
   glance: NarrativeGlance;
+  additionalIncome: AdditionalIncome | null;
 };
 
 /** Everything the report page shows from the backend's written report, or null for older reports. */
@@ -355,5 +418,6 @@ export function buildReportNarrativePageModel(artifact: unknown): ReportNarrativ
     riskLabels: readRiskLabels(artifact),
     tierRows: readTierRows(artifact),
     glance: readNarrativeGlance(artifact),
+    additionalIncome: readAdditionalIncome(artifact),
   };
 }

@@ -1,0 +1,1441 @@
+{
+  "report_id": "rep_scenario_brand_deals",
+  "schema_version": "v1",
+  "report": {
+    "id": "scn-dump-fe:2026-04",
+    "title": "Patreon Report \u2014 Apr 2026",
+    "sections": {
+      "executive_summary": {
+        "kpis": {
+          "net_revenue": 1405.0,
+          "net_revenue_delta": null
+        },
+        "insights": [
+          "High platform dependence"
+        ],
+        "narrative_structured": {
+          "headline": "You earn $1,405 a month from 145 paid subscribers on Patreon.",
+          "paragraphs": [
+            "You earn $1,405 a month from 145 paid subscribers. All of it comes from Patreon. Brand deals add an average of $1,317 a month over the last six months (Nov 2025 to Apr 2026). Your Business Health score is 54 out of 100, which is mixed: strongest on recurring income and weakest on platform balance.",
+            "Patreon loses 8.8% of its paying members a month. That is inside the typical 5-10% range. 14 patrons currently have a declined payment.",
+            "This week, export your declined patron list from Patreon and send a personal re-engagement email \u2014 acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer."
+          ],
+          "key_takeaways": [
+            "100% of your subscription income comes from Patreon.",
+            "Brand deals brought in $7,900 over the last six months.",
+            "Patreon loses 8.8% of its paying members a month."
+          ],
+          "assumptions": [
+            "Churn outlook is confidence-adjusted because subscriber retention evidence is limited.",
+            "Platform risk is confidence-adjusted because concentration evidence is limited."
+          ],
+          "llm_summary": "You earn $1,405 a month from 145 paid subscribers. All of it comes from Patreon. Brand deals add an average of $1,317 a month over the last six months (Nov 2025 to Apr 2026). Your Business Health score is 54 out of 100, which is mixed: strongest on recurring income and weakest on platform balance. Patreon loses 8.8% of its paying members a month. That is inside the typical 5-10% range. 14 patrons currently have a declined payment. This week, export your declined patron list from Patreon and send a personal re-engagement email \u2014 acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer.",
+          "llm_key_findings": [
+            "100% of your subscription income comes from Patreon.",
+            "Brand deals brought in $7,900 over the last six months.",
+            "Patreon loses 8.8% of its paying members a month."
+          ],
+          "llm_provider": null,
+          "llm_model": null,
+          "llm_validation_status": "not_run",
+          "llm_validation_errors": null,
+          "llm_generated_at": null
+        },
+        "stability_summary": {
+          "stability_index": 50,
+          "band": "medium",
+          "components": {
+            "momentum": 70,
+            "volatility": 50,
+            "churn": 65,
+            "concentration": 0,
+            "data_quality": 60
+          },
+          "explanation": "Stability is medium due to high revenue concentration in a single platform. Confidence is reduced because fewer than three months of revenue history are available.",
+          "confidence": 0.45,
+          "evidence_strength": "weak",
+          "insufficient_reason": "missing_monthly_history",
+          "reason_codes": [
+            "confidence_medium",
+            "churn_risk_dampened",
+            "missing_monthly_history",
+            "analysis_mode_full",
+            "data_quality_full"
+          ],
+          "confidence_adjusted": true,
+          "analysis_mode": "full",
+          "data_quality_level": "full"
+        },
+        "narrative_text": "Stability is medium, with reduced confidence because fewer than three months of revenue history are available. ~20% of last month net revenue may be at risk.",
+        "diagnosis_summary": {
+          "diagnosis_type": "insufficient_evidence",
+          "confidence": "low",
+          "summary_text": "Evidence is too limited to classify the primary growth constraint conservatively.",
+          "reason_codes": [
+            "primary_constraint_unsupported",
+            "analysis_mode_full",
+            "data_quality_full"
+          ]
+        },
+        "what_changed_summary": {
+          "comparison_available": false,
+          "top_improved": null,
+          "top_worsened": null,
+          "watch_next": null
+        }
+      },
+      "revenue_snapshot": {
+        "series": [
+          {
+            "month": "2026-04",
+            "net_revenue": 1405.0
+          }
+        ],
+        "delta": null
+      },
+      "subscribers_retention": {
+        "active_subscribers": [
+          {
+            "month": "2026-04",
+            "platform": "patreon",
+            "active_subscribers": 145,
+            "source": "snapshot",
+            "confidence": "medium",
+            "insufficient_reason": null
+          }
+        ],
+        "churn_rates": [
+          {
+            "month": "2026-04",
+            "platform": "patreon",
+            "churn_rate": 0.0881,
+            "source": "snapshot",
+            "confidence": "medium",
+            "insufficient_reason": null
+          }
+        ],
+        "migration_notes": []
+      },
+      "tier_health": {
+        "tier_rollups": [],
+        "snapshot_tier_breakdown": [
+          {
+            "tier": "Inner Circle",
+            "active": 38,
+            "declined": 4,
+            "decline_rate": 0.0952,
+            "mrr_cents": 57000,
+            "source": "patreon_member_snapshot"
+          },
+          {
+            "tier": "Supporter",
+            "active": 95,
+            "declined": 8,
+            "decline_rate": 0.0777,
+            "mrr_cents": 47500,
+            "source": "patreon_member_snapshot"
+          },
+          {
+            "tier": "VIP",
+            "active": 12,
+            "declined": 2,
+            "decline_rate": 0.1429,
+            "mrr_cents": 36000,
+            "source": "patreon_member_snapshot"
+          }
+        ],
+        "arpu": [
+          {
+            "month": "2026-04",
+            "platform": "patreon",
+            "arpu": 9.69,
+            "source": "snapshot",
+            "confidence": "medium",
+            "insufficient_reason": null
+          }
+        ]
+      },
+      "platform_mix": {
+        "shares": [
+          {
+            "platform": "patreon",
+            "share": 1.0,
+            "revenue": 1405.0
+          }
+        ],
+        "concentration_risk": 100,
+        "volatility": null
+      },
+      "clustered_themes": [
+        {
+          "cluster_type": "platform_risk",
+          "title": "Platform concentration",
+          "severity": 85,
+          "confidence": 0.21,
+          "primary_signal_type": "platform_dependence_high",
+          "signals": [
+            {
+              "signal_type": "platform_dependence_high",
+              "title": "High platform dependence",
+              "description": "Revenue is concentrated on a single platform.",
+              "severity": 85,
+              "confidence": 0.21,
+              "horizon": "30d",
+              "category": "risk",
+              "impact_estimate_net_rev": "281.000",
+              "impact_pct_of_monthly_net": 0.2,
+              "confidence_adjusted": true,
+              "evidence_strength": "moderate",
+              "insufficient_reason": null,
+              "reason_codes": [
+                "confidence_medium"
+              ],
+              "analysis_mode": "full",
+              "data_quality_level": "full",
+              "recommendation_mode": "watch"
+            }
+          ],
+          "explanation": "Primary theme is high platform dependence.",
+          "confidence_adjusted": true
+        }
+      ],
+      "stability": {
+        "stability_index": 50,
+        "band": "medium",
+        "components": {
+          "momentum": 70,
+          "volatility": 50,
+          "churn": 65,
+          "concentration": 0,
+          "data_quality": 60
+        },
+        "explanation": "Stability is medium due to high revenue concentration in a single platform. Confidence is reduced because fewer than three months of revenue history are available.",
+        "confidence": 0.45,
+        "evidence_strength": "weak",
+        "insufficient_reason": "missing_monthly_history",
+        "reason_codes": [
+          "confidence_medium",
+          "churn_risk_dampened",
+          "missing_monthly_history",
+          "analysis_mode_full",
+          "data_quality_full"
+        ],
+        "confidence_adjusted": true,
+        "analysis_mode": "full",
+        "data_quality_level": "full"
+      },
+      "recommendations": [
+        "Diversify platform mix"
+      ],
+      "prioritized_insights": [
+        {
+          "signal_type": "platform_dependence_high",
+          "title": "High platform dependence",
+          "description": "Revenue is concentrated on a single platform.",
+          "severity": 85,
+          "confidence": 0.21,
+          "horizon": "30d",
+          "category": "risk",
+          "impact_estimate_net_rev": "281.000",
+          "impact_pct_of_monthly_net": null,
+          "confidence_adjusted": true,
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium"
+          ],
+          "analysis_mode": "full",
+          "data_quality_level": "full",
+          "recommendation_mode": "watch"
+        }
+      ],
+      "ranked_recommendations": [
+        {
+          "rank": 1,
+          "title": "Diversify acquisition channels & convert audience to owned list",
+          "expected_impact": "medium",
+          "effort": "medium",
+          "confidence": 0.21,
+          "impact_pct_of_monthly_net": 2.81,
+          "recommendation_mode": "watch",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium"
+          ],
+          "confidence_adjusted": true,
+          "linked_signals": [
+            "platform_dependence_high"
+          ],
+          "supporting_context_reason_codes": [
+            "primary_constraint_unsupported",
+            "analysis_mode_full",
+            "data_quality_full",
+            "prior_report_unavailable"
+          ],
+          "context_priority_score": 0.0,
+          "context_alignment_reason_codes": [],
+          "steps_30d": [
+            "Map the top owned-list or community conversion path from the dominant platform.",
+            "Launch one diversification test on a secondary channel this month.",
+            "Track platform share weekly until concentration starts to fall."
+          ]
+        }
+      ],
+      "outlook": {
+        "revenue_projection": {
+          "horizon_months": 3,
+          "base": [
+            "1405.00",
+            "1405.00",
+            "1405.00"
+          ],
+          "downside": [
+            "1264.50",
+            "1264.50",
+            "1264.50"
+          ],
+          "upside": [
+            "1405.00",
+            "1405.00",
+            "1405.00"
+          ]
+        },
+        "churn_outlook": {
+          "level": "medium",
+          "score_0_100": 35,
+          "explanation": "Patreon loses 8.8% of its paying members a month, which is moderate: inside the typical 5-10% range.",
+          "confidence": 0.65,
+          "availability": "limited",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium",
+            "churn_risk_dampened"
+          ],
+          "confidence_adjusted": true,
+          "score_before_adjustment": 9,
+          "analysis_mode": "full",
+          "data_quality_level": "full"
+        },
+        "platform_risk_outlook": {
+          "level": "high",
+          "score_0_100": 100,
+          "explanation": "Patreon brings in 100% of your subscription income. That is a high level of dependence on one platform. Whether that dependence is rising cannot be judged from one month.",
+          "confidence": 0.65,
+          "availability": "limited",
+          "evidence_strength": "moderate",
+          "insufficient_reason": "platform_risk_trend_unmeasured",
+          "reason_codes": [
+            "confidence_medium",
+            "platform_risk_trend_unmeasured"
+          ],
+          "confidence_adjusted": true,
+          "score_before_adjustment": 100,
+          "analysis_mode": "full",
+          "data_quality_level": "full"
+        }
+      },
+      "plan": [
+        "Map the top owned-list or community conversion path from the dominant platform.",
+        "Launch one diversification test on a secondary channel this month.",
+        "Track platform share weekly until concentration starts to fall."
+      ],
+      "appendix": {
+        "data_quality": {
+          "status": "processing",
+          "warning_count": 0,
+          "error_count": 0,
+          "quality_score": null,
+          "data_quality_level": "full",
+          "analysis_mode": "full"
+        },
+        "assumptions": [
+          "Active paid subscribers use direct monthly snapshots when present and fall back to derived new/churn deltas only when snapshots are unavailable.",
+          "Migration flow without subscriber token overlap is marked as possible migration with low confidence."
+        ],
+        "source_coverage_summary": [
+          {
+            "platform": "patreon",
+            "source_role": "report_driving",
+            "first_month": "2026-04",
+            "last_month": "2026-04",
+            "total_months": 1
+          }
+        ],
+        "metric_coverage_summary": {
+          "lifetime_revenue": {
+            "metric_id": "lifetime_revenue",
+            "window_strategy": "FULL_HISTORY",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": false,
+            "omit_reason": null
+          },
+          "trailing_3m_revenue": {
+            "metric_id": "trailing_3m_revenue",
+            "window_strategy": "RECENT_TRAILING_WINDOW",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": false,
+            "omit_reason": null
+          },
+          "platform_mix": {
+            "metric_id": "platform_mix",
+            "window_strategy": "OVERLAP_ONLY",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": false,
+            "omit_reason": null
+          },
+          "monthly_revenue_trend": {
+            "metric_id": "monthly_revenue_trend",
+            "window_strategy": "COVERAGE_AWARE_RECENT",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": true,
+            "omit_reason": "insufficient_months"
+          },
+          "churn_rate": {
+            "metric_id": "churn_rate",
+            "window_strategy": "RECENT_TRAILING_WINDOW",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": true,
+            "omit_reason": "insufficient_months"
+          },
+          "active_subscribers": {
+            "metric_id": "active_subscribers",
+            "window_strategy": "SOURCE_SPECIFIC",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": false,
+            "omit_reason": null
+          },
+          "concentration_risk": {
+            "metric_id": "concentration_risk",
+            "window_strategy": "OVERLAP_ONLY",
+            "months_used": [
+              "2026-04"
+            ],
+            "month_count": 1,
+            "platforms_contributing": [
+              "patreon"
+            ],
+            "is_fallback": false,
+            "fallback_reason": null,
+            "is_omitted": false,
+            "omit_reason": null
+          }
+        },
+        "report_coverage_mode": "single_source"
+      },
+      "diagnosis": {
+        "diagnosis_type": "insufficient_evidence",
+        "confidence": "low",
+        "evidence_strength": "moderate",
+        "insufficient_reason": "primary_constraint_unsupported",
+        "reason_codes": [
+          "primary_constraint_unsupported",
+          "analysis_mode_full",
+          "data_quality_full"
+        ],
+        "supporting_metrics": [
+          {
+            "metric": "latest_net_revenue",
+            "current_value": 1405.0,
+            "prior_value": null,
+            "direction": "unknown",
+            "source": "snapshot",
+            "confidence": "medium",
+            "evidence_strength": "moderate",
+            "insufficient_reason": null,
+            "reason_codes": [
+              "confidence_medium"
+            ]
+          },
+          {
+            "metric": "active_subscribers",
+            "current_value": 145.0,
+            "prior_value": null,
+            "direction": "unknown",
+            "source": "snapshot",
+            "confidence": "medium",
+            "evidence_strength": "moderate",
+            "insufficient_reason": null,
+            "reason_codes": [
+              "confidence_medium"
+            ]
+          },
+          {
+            "metric": "churn_rate",
+            "current_value": 0.0881,
+            "prior_value": null,
+            "direction": "unknown",
+            "source": "snapshot",
+            "confidence": "medium",
+            "evidence_strength": "moderate",
+            "insufficient_reason": null,
+            "reason_codes": [
+              "confidence_medium"
+            ]
+          },
+          {
+            "metric": "concentration_risk",
+            "current_value": 100.0,
+            "prior_value": null,
+            "direction": "unknown",
+            "source": "computed",
+            "confidence": "high",
+            "evidence_strength": "moderate",
+            "insufficient_reason": null,
+            "reason_codes": [
+              "computed_metric"
+            ]
+          },
+          {
+            "metric": "arpu",
+            "current_value": 9.69,
+            "prior_value": null,
+            "direction": "unknown",
+            "source": "snapshot",
+            "confidence": "medium",
+            "evidence_strength": "moderate",
+            "insufficient_reason": null,
+            "reason_codes": [
+              "confidence_medium"
+            ]
+          },
+          {
+            "metric": "stability_index",
+            "current_value": 50.0,
+            "prior_value": null,
+            "direction": "unknown",
+            "source": "computed",
+            "confidence": "high",
+            "evidence_strength": "moderate",
+            "insufficient_reason": null,
+            "reason_codes": [
+              "computed_metric"
+            ]
+          }
+        ],
+        "primitives": {
+          "revenue_trend_direction": "unknown",
+          "active_subscribers_direction": "unknown",
+          "churn_pressure_level": "medium",
+          "concentration_pressure_level": "high",
+          "monetization_efficiency_level": "low",
+          "stability_direction": "unknown",
+          "evidence_strength": "moderate",
+          "data_quality_level": "full",
+          "analysis_mode": "full"
+        },
+        "summary_text": "Evidence is too limited to classify the primary growth constraint conservatively.",
+        "confidence_adjusted": true,
+        "data_quality_level": "full",
+        "analysis_mode": "full"
+      },
+      "what_changed": {
+        "comparison_available": false,
+        "prior_report_id": null,
+        "prior_period_start": null,
+        "prior_period_end": null,
+        "comparable_metric_count": 0,
+        "comparison_basis_metrics": [],
+        "confidence": "low",
+        "evidence_strength": "none",
+        "insufficient_reason": "prior_report_unavailable",
+        "comparison_reason_codes": [
+          "prior_report_unavailable"
+        ],
+        "deltas": {},
+        "what_improved": [],
+        "what_worsened": [],
+        "watch_next": [],
+        "data_quality_level": "full",
+        "analysis_mode": "full"
+      },
+      "content_performance": null,
+      "additional_income": {
+        "window_months": [
+          "2025-11",
+          "2025-12",
+          "2026-01",
+          "2026-02",
+          "2026-03",
+          "2026-04"
+        ],
+        "window_label": "Nov 2025 to Apr 2026",
+        "window_total": 7900.0,
+        "monthly_average": 1317.0,
+        "months_with_income": 6,
+        "lowest_paid_month": 750.0,
+        "highest_paid_month": 2000.0,
+        "monthly_series": [
+          {
+            "month": "2025-11",
+            "income": 1400.0
+          },
+          {
+            "month": "2025-12",
+            "income": 750.0
+          },
+          {
+            "month": "2026-01",
+            "income": 2000.0
+          },
+          {
+            "month": "2026-02",
+            "income": 1200.0
+          },
+          {
+            "month": "2026-03",
+            "income": 1500.0
+          },
+          {
+            "month": "2026-04",
+            "income": 1050.0
+          }
+        ],
+        "deal_count": 10,
+        "top_brands": [
+          {
+            "brand": "NutritionPro",
+            "total": 3700.0
+          },
+          {
+            "brand": "FitTrack App",
+            "total": 2250.0
+          },
+          {
+            "brand": "LumeBody Skincare",
+            "total": 1200.0
+          },
+          {
+            "brand": "SleepWell Supplement",
+            "total": 450.0
+          },
+          {
+            "brand": "MindfulMeals",
+            "total": 300.0
+          }
+        ],
+        "pipeline_total": 3600.0,
+        "pipeline_count": 2,
+        "latest_income_month": "2026-04",
+        "latest_income_month_label": "Apr 2026",
+        "outside_window_total": 0.0,
+        "upload_id": "0e873ae6-4953-4aab-92aa-74a190cfcf5f"
+      },
+      "creator_insights": {
+        "business_snapshot": {
+          "template_id": "advisor_fallback",
+          "headline": "Your numbers are in \u2014 advisor commentary is temporarily unavailable.",
+          "summary": "Data from Patreon was processed successfully, and every metric in this report is computed directly from it. The written advisor analysis could not be generated for this run; the figures below are complete and reliable.",
+          "confidence": "directional",
+          "bullets": [
+            "All revenue, subscriber, and audience metrics in this report are complete."
+          ],
+          "action_label": "What to do next"
+        },
+        "biggest_opportunity": {
+          "template_id": "advisor_fallback",
+          "headline": "Opportunity analysis is temporarily unavailable.",
+          "summary": "This run's advisor commentary could not be generated. Your data is intact \u2014 re-run the report later for the written opportunity analysis, or review the metric sections below in the meantime.",
+          "confidence": "directional",
+          "bullets": [
+            "The deterministic metric sections of this report are unaffected."
+          ],
+          "action_label": "Best next move"
+        }
+      }
+    },
+    "metric_provenance": {
+      "net_revenue": {
+        "value": 1405.0,
+        "source": "snapshot",
+        "confidence": "medium",
+        "insufficient_reason": null,
+        "basis": "snapshot_run_rate_estimate"
+      },
+      "active_subscribers": {
+        "value": 145,
+        "source": "snapshot",
+        "confidence": "medium",
+        "insufficient_reason": null
+      },
+      "churn_rate": {
+        "value": 0.0881,
+        "source": "snapshot",
+        "confidence": "medium",
+        "insufficient_reason": null
+      },
+      "arpu": {
+        "value": 9.69,
+        "source": "snapshot",
+        "confidence": "medium",
+        "insufficient_reason": null
+      },
+      "churn_risk": {
+        "value": 35,
+        "source": "snapshot",
+        "confidence": "medium",
+        "insufficient_reason": null
+      },
+      "concentration_risk": {
+        "value": 100,
+        "source": "computed",
+        "confidence": "high",
+        "insufficient_reason": null
+      },
+      "stability_index": {
+        "value": 50,
+        "source": "computed",
+        "confidence": "low",
+        "insufficient_reason": "missing_monthly_history"
+      }
+    },
+    "metric_snapshot": {
+      "period_start": "2026-04",
+      "period_end": "2026-04",
+      "prior_month": null,
+      "prior_net_revenue": null,
+      "platforms_connected": [
+        "patreon"
+      ],
+      "latest_net_revenue": 1405.0,
+      "avg_monthly_net_revenue": 1405.0,
+      "active_subscribers": 145,
+      "active_subscribers_source": "snapshot",
+      "churn_rate": 0.0881,
+      "churn_rate_source": "snapshot",
+      "arpu": 9.69,
+      "arpu_source": "snapshot",
+      "churn_risk": 35,
+      "churn_risk_raw_score": 9,
+      "churn_risk_confidence": "medium",
+      "churn_risk_availability": "limited",
+      "churn_risk_reason_codes": [
+        "confidence_medium",
+        "churn_risk_dampened"
+      ],
+      "concentration_risk": 100,
+      "stability_index": 50,
+      "stability_confidence": 0.45,
+      "data_quality_level": "full",
+      "analysis_mode": "full",
+      "per_source_periods": {
+        "patreon": {
+          "first_month": "2026-04",
+          "last_month": "2026-04",
+          "total_months": 1,
+          "source_role": "report_driving"
+        }
+      },
+      "report_coverage_mode": "single_source",
+      "mix_window_strategy": "OVERLAP_ONLY",
+      "mix_months_used": [
+        "2026-04"
+      ],
+      "mix_is_fallback": false,
+      "mix_fallback_reason": null,
+      "snapshot_window_mode": "overlap",
+      "snapshot_coverage_note": "Current snapshot reflects the latest available business month (Apr 2026)."
+    },
+    "data_quality_level": "full",
+    "analysis_mode": "full",
+    "included_sources": [
+      "patreon"
+    ],
+    "report_coverage_mode": "single_source",
+    "source_coverage_windows": {
+      "patreon": {
+        "first_month": "2026-04",
+        "last_month": "2026-04",
+        "total_months": 1,
+        "source_role": "report_driving"
+      }
+    },
+    "report_display_context": {
+      "title": "Patreon Report \u2014 Apr 2026",
+      "is_combined": false,
+      "snapshot_sources": [
+        "patreon"
+      ],
+      "history_sources": [
+        "patreon"
+      ],
+      "snapshot_window": "Apr 2026",
+      "history_window": "Apr 2026",
+      "snapshot_label": "Current snapshot \u2014 Patreon, Apr 2026",
+      "history_label": "Revenue this month \u2014 Patreon (Apr 2026)",
+      "mix_label": "Revenue mix \u2014 current window (Apr 2026)",
+      "notes": [],
+      "latest_net_revenue": 1405.0,
+      "concentration_risk": 100,
+      "top_platform": "Patreon",
+      "top_platform_share": 100.0,
+      "active_subscribers": 145,
+      "period_end": "2026-04",
+      "source_line": "Patreon",
+      "snapshot_basis_label": "Latest available business month",
+      "business_metrics_note": "Revenue source: Patreon."
+    },
+    "current_snapshot_label": "Current snapshot \u2014 Patreon, Apr 2026",
+    "trend_history_label": "Revenue this month \u2014 Patreon (Apr 2026)",
+    "platform_mix_window_label": "Revenue mix \u2014 current window (Apr 2026)",
+    "source_contribution_summary": {
+      "current_snapshot_sources": [
+        "patreon"
+      ],
+      "current_snapshot_window": "Apr 2026",
+      "trend_history_sources": [
+        "patreon"
+      ],
+      "trend_history_window": "Apr 2026",
+      "notes": []
+    },
+    "patreon_snapshot": {
+      "upload_id": "84079047-a40d-4953-9f0f-baae48d53127",
+      "snapshot_date": "2026-04-28",
+      "computed_at": "2026-04-28T12:00:00",
+      "analytics_status": "ok",
+      "total_members": 159,
+      "paid_members": 145,
+      "free_members": 0,
+      "free_trial_members": 0,
+      "active_members": 145,
+      "declined_or_former_members": 14,
+      "followers_only": 0,
+      "estimated_pledge_mrr_cents": 140500,
+      "estimated_pledge_mrr_display": "$1,405",
+      "estimated_pledge_arr_cents": 1686000,
+      "estimated_pledge_arr_display": "$16,860",
+      "revenue_label": "Estimated recurring pledge (snapshot)",
+      "primary_currency": "USD",
+      "currencies_seen": [
+        "USD"
+      ],
+      "mixed_currency": false,
+      "patron_status_breakdown": {
+        "Active patron": 145,
+        "Declined patron": 14
+      },
+      "last_charge_status_breakdown": {
+        "Paid": 145,
+        "Declined": 14
+      },
+      "charge_frequency_breakdown": {
+        "Monthly": 159
+      },
+      "tier_distribution": {
+        "Supporter": 103,
+        "Inner Circle": 42,
+        "VIP": 14
+      },
+      "tier_active_distribution": {
+        "Supporter": 95,
+        "Inner Circle": 38,
+        "VIP": 12
+      },
+      "tier_declined_distribution": {
+        "Supporter": 8,
+        "Inner Circle": 4,
+        "VIP": 2
+      },
+      "tier_mrr_distribution": {
+        "Supporter": 47500,
+        "Inner Circle": 57000,
+        "VIP": 36000
+      },
+      "subscription_source_breakdown": {
+        "patreon.com": 159
+      },
+      "country_summary": {},
+      "unknown_country_count": 159,
+      "tenure_buckets": {
+        "1-2 years": 92,
+        "3-6 months": 22,
+        "6-12 months": 42,
+        "2+ years": 3
+      },
+      "follow_fan_breakdown": {
+        "follows_you": 145,
+        "does_not_follow": 14
+      },
+      "pledge_amount_buckets": {
+        "$1-$5": 103,
+        "$10-$25": 42,
+        "$25-$50": 14
+      },
+      "source_export_type": "patreon_members_export",
+      "evidence_mode": "snapshot",
+      "can_show_member_snapshot": true,
+      "can_show_historical_growth": false,
+      "can_show_true_net_earnings_history": false,
+      "can_show_true_new_subs_cancels_history": false,
+      "revenue_estimate_is_snapshot": true,
+      "can_show_tier_distribution": true,
+      "can_show_revenue_estimate_snapshot": true,
+      "empty_valid_snapshot": false,
+      "row_count": 159,
+      "warnings": [],
+      "notices": [
+        "Historical growth trends are unavailable from this export. They require multiple snapshot exports over time.",
+        "Net earnings history is unavailable from this export. It requires the Patreon earnings or transactions export.",
+        "New-subscriber and cancellation history are unavailable from this export."
+      ],
+      "unavailable_sections": {
+        "historical_growth": "Unavailable from this export. Requires multiple snapshot exports over time or a Patreon API connection.",
+        "net_earnings_history": "Unavailable from this export. Requires the Patreon earnings or transactions export.",
+        "new_subs_cancels_history": "Unavailable from this export. Requires the Patreon earnings or transactions export.",
+        "churn_rate": "Unavailable from a single snapshot. Requires historical subscriber data."
+      }
+    },
+    "quality": "full",
+    "warnings": [],
+    "months_present": [
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04"
+    ],
+    "min_months_recommended": 3,
+    "source_alignment": {
+      "status": "aligned",
+      "export_months": {
+        "patreon": "2026-04"
+      }
+    },
+    "diagnosis": {
+      "diagnosis_type": "insufficient_evidence",
+      "confidence": "low",
+      "evidence_strength": "moderate",
+      "insufficient_reason": "primary_constraint_unsupported",
+      "reason_codes": [
+        "primary_constraint_unsupported",
+        "analysis_mode_full",
+        "data_quality_full"
+      ],
+      "supporting_metrics": [
+        {
+          "metric": "latest_net_revenue",
+          "current_value": 1405.0,
+          "prior_value": null,
+          "direction": "unknown",
+          "source": "snapshot",
+          "confidence": "medium",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium"
+          ]
+        },
+        {
+          "metric": "active_subscribers",
+          "current_value": 145.0,
+          "prior_value": null,
+          "direction": "unknown",
+          "source": "snapshot",
+          "confidence": "medium",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium"
+          ]
+        },
+        {
+          "metric": "churn_rate",
+          "current_value": 0.0881,
+          "prior_value": null,
+          "direction": "unknown",
+          "source": "snapshot",
+          "confidence": "medium",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium"
+          ]
+        },
+        {
+          "metric": "concentration_risk",
+          "current_value": 100.0,
+          "prior_value": null,
+          "direction": "unknown",
+          "source": "computed",
+          "confidence": "high",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "computed_metric"
+          ]
+        },
+        {
+          "metric": "arpu",
+          "current_value": 9.69,
+          "prior_value": null,
+          "direction": "unknown",
+          "source": "snapshot",
+          "confidence": "medium",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "confidence_medium"
+          ]
+        },
+        {
+          "metric": "stability_index",
+          "current_value": 50.0,
+          "prior_value": null,
+          "direction": "unknown",
+          "source": "computed",
+          "confidence": "high",
+          "evidence_strength": "moderate",
+          "insufficient_reason": null,
+          "reason_codes": [
+            "computed_metric"
+          ]
+        }
+      ],
+      "primitives": {
+        "revenue_trend_direction": "unknown",
+        "active_subscribers_direction": "unknown",
+        "churn_pressure_level": "medium",
+        "concentration_pressure_level": "high",
+        "monetization_efficiency_level": "low",
+        "stability_direction": "unknown",
+        "evidence_strength": "moderate",
+        "data_quality_level": "full",
+        "analysis_mode": "full"
+      },
+      "summary_text": "Evidence is too limited to classify the primary growth constraint conservatively.",
+      "confidence_adjusted": true,
+      "data_quality_level": "full",
+      "analysis_mode": "full"
+    },
+    "what_changed": {
+      "comparison_available": false,
+      "prior_report_id": null,
+      "prior_period_start": null,
+      "prior_period_end": null,
+      "comparable_metric_count": 0,
+      "comparison_basis_metrics": [],
+      "confidence": "low",
+      "evidence_strength": "none",
+      "insufficient_reason": "prior_report_unavailable",
+      "comparison_reason_codes": [
+        "prior_report_unavailable"
+      ],
+      "deltas": {},
+      "what_improved": [],
+      "what_worsened": [],
+      "watch_next": [],
+      "data_quality_level": "full",
+      "analysis_mode": "full"
+    },
+    "content_performance": null,
+    "additional_income": {
+      "window_months": [
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04"
+      ],
+      "window_label": "Nov 2025 to Apr 2026",
+      "window_total": 7900.0,
+      "monthly_average": 1317.0,
+      "months_with_income": 6,
+      "lowest_paid_month": 750.0,
+      "highest_paid_month": 2000.0,
+      "monthly_series": [
+        {
+          "month": "2025-11",
+          "income": 1400.0
+        },
+        {
+          "month": "2025-12",
+          "income": 750.0
+        },
+        {
+          "month": "2026-01",
+          "income": 2000.0
+        },
+        {
+          "month": "2026-02",
+          "income": 1200.0
+        },
+        {
+          "month": "2026-03",
+          "income": 1500.0
+        },
+        {
+          "month": "2026-04",
+          "income": 1050.0
+        }
+      ],
+      "deal_count": 10,
+      "top_brands": [
+        {
+          "brand": "NutritionPro",
+          "total": 3700.0
+        },
+        {
+          "brand": "FitTrack App",
+          "total": 2250.0
+        },
+        {
+          "brand": "LumeBody Skincare",
+          "total": 1200.0
+        },
+        {
+          "brand": "SleepWell Supplement",
+          "total": 450.0
+        },
+        {
+          "brand": "MindfulMeals",
+          "total": 300.0
+        }
+      ],
+      "pipeline_total": 3600.0,
+      "pipeline_count": 2,
+      "latest_income_month": "2026-04",
+      "latest_income_month_label": "Apr 2026",
+      "outside_window_total": 0.0,
+      "upload_id": "0e873ae6-4953-4aab-92aa-74a190cfcf5f"
+    },
+    "youtube_contribution_mode": null,
+    "snapshot_window_mode": "overlap",
+    "snapshot_coverage_note": "Current snapshot reflects the latest available business month (Apr 2026).",
+    "report_has_business_metrics": true,
+    "section_strength": {
+      "revenue": {
+        "level": "strong",
+        "reason": "Revenue insight is grounded in direct staged business metrics for this workspace snapshot."
+      },
+      "subscriber_health": {
+        "level": "strong",
+        "reason": "Subscriber health is supported by direct subscriber evidence in the staged data."
+      },
+      "platform_mix": {
+        "level": "medium",
+        "reason": "Platform mix is available, but it reflects a single-source view rather than a fuller cross-platform snapshot."
+      },
+      "recommendations": {
+        "level": "strong",
+        "reason": "Recommendations are based on direct business metrics with full analysis coverage."
+      }
+    },
+    "report_truth": {
+      "title": "Patreon Report \u2014 Apr 2026",
+      "source_line": "Patreon",
+      "source_count": 1,
+      "platforms_included": [
+        "patreon"
+      ],
+      "business_driving_source_count": 1,
+      "context_source_count": 0,
+      "business_driving_platforms": [
+        "patreon"
+      ],
+      "context_platforms": [],
+      "included_sources": [
+        {
+          "platform": "patreon",
+          "label": "Patreon",
+          "contribution_type": "business_metrics",
+          "contribution_label": "Business metrics",
+          "coverage_start": "2025-11",
+          "coverage_end": "2026-04"
+        }
+      ],
+      "snapshot_basis_label": "Latest available business month",
+      "snapshot_window_mode": "overlap",
+      "snapshot_coverage_note": "Current snapshot reflects the latest available business month (Apr 2026).",
+      "business_metrics_note": "Revenue source: Patreon.",
+      "report_has_business_metrics": true
+    },
+    "report_history": {
+      "points": [],
+      "since_last_report": null,
+      "three_month_change_pct": null
+    },
+    "business_health": {
+      "version": "bh-1",
+      "score": 54,
+      "band": "mixed",
+      "confidence": "medium",
+      "components": [
+        {
+          "key": "retention",
+          "label": "Retention",
+          "score": 48,
+          "measured": true,
+          "value_label": "8.8% of Patreon's paying members lost a month",
+          "weight": 30
+        },
+        {
+          "key": "platform_balance",
+          "label": "Platform balance",
+          "score": 10,
+          "measured": true,
+          "value_label": "100% of subscription income from Patreon",
+          "weight": 20
+        },
+        {
+          "key": "recurring_share",
+          "label": "Recurring income",
+          "score": 95,
+          "measured": true,
+          "value_label": "100% of platform income is subscription-based",
+          "weight": 15
+        },
+        {
+          "key": "tier_balance",
+          "label": "Payer and tier balance",
+          "score": 83,
+          "measured": true,
+          "value_label": "largest tier (Inner Circle) brings in 41% of tier income",
+          "weight": 15
+        },
+        {
+          "key": "growth",
+          "label": "Growth",
+          "score": null,
+          "measured": false,
+          "value_label": "Not measured yet: needs reports three months apart",
+          "weight": 12
+        },
+        {
+          "key": "consistency",
+          "label": "Consistency",
+          "score": null,
+          "measured": false,
+          "value_label": "Not measured: this upload has no month-by-month revenue",
+          "weight": 8
+        }
+      ],
+      "weakest": "platform_balance",
+      "strongest": "recurring_share",
+      "not_measured": [
+        "Growth",
+        "Consistency"
+      ],
+      "not_measured_note": "Not measured, and not counted in the score: Growth (needs reports three months apart); Consistency (this upload has no month-by-month revenue). Brand deals and other income are shown separately and are not part of this score.",
+      "not_scored_reason": null
+    },
+    "risk_labels": {
+      "platform_concentration": "high",
+      "churn": "moderate",
+      "churn_platform": "patreon"
+    },
+    "report_narrative": {
+      "version": "narrative-1",
+      "status": "fallback",
+      "headline": "You earn $1,405 a month from 145 paid subscribers on Patreon.",
+      "summary": [
+        "You earn $1,405 a month from 145 paid subscribers. All of it comes from Patreon. Brand deals add an average of $1,317 a month over the last six months (Nov 2025 to Apr 2026). Your Business Health score is 54 out of 100, which is mixed: strongest on recurring income and weakest on platform balance.",
+        "Patreon loses 8.8% of its paying members a month. That is inside the typical 5-10% range. 14 patrons currently have a declined payment.",
+        "This week, export your declined patron list from Patreon and send a personal re-engagement email \u2014 acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer."
+      ],
+      "key_points": [
+        "100% of your subscription income comes from Patreon.",
+        "Brand deals brought in $7,900 over the last six months.",
+        "Patreon loses 8.8% of its paying members a month."
+      ],
+      "findings": [
+        {
+          "title": "100% of your subscription income comes from Patreon.",
+          "detail": "A fee change, policy change or outage there would touch every subscription dollar you earn."
+        },
+        {
+          "title": "Brand deals brought in $7,900 over the last six months.",
+          "detail": "That is an average of $1,317 a month. The months with a payment ranged from $750 to $2,000. NutritionPro is the largest at $3,700. $3,600 more is booked and not yet paid."
+        },
+        {
+          "title": "Patreon loses 8.8% of its paying members a month.",
+          "detail": "That is inside the typical 5-10% range. 14 patrons currently have a declined payment."
+        },
+        {
+          "title": "8 of your 14 declined patrons are in the Supporter tier.",
+          "detail": "That is 57% of all declined payments, in a tier that brings in 34% of tier income."
+        },
+        {
+          "title": "The Inner Circle tier brings in $570 a month from 38 members.",
+          "detail": "It is your largest tier by income, at 41% of tier income."
+        }
+      ],
+      "strengths": [
+        "Recurring income: 100% of platform income is subscription-based.",
+        "Payer and tier balance: largest tier (Inner Circle) brings in 41% of tier income."
+      ],
+      "risks": [
+        "Retention: 8.8% of Patreon's paying members lost a month.",
+        "Platform balance: 100% of subscription income from Patreon."
+      ],
+      "opportunities": [
+        {
+          "title": "14 declined Patreon patrons (avg pledge ~$11.43) \u2014 these are people who chose to support you and lapsed, not people who never signed up.",
+          "detail": "If a win-back email recovered 15-20% of them (a working assumption, not a guarantee), that would be 2\u20133 patrons, roughly $23\u2013$34/month. It needs no new audience.",
+          "estimated_value": "",
+          "timeframe": "This week"
+        }
+      ],
+      "actions": [
+        {
+          "title": "This week, export your declined patron list from Patreon and send a personal re-engagement email \u2014 acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer.",
+          "detail": "Keep it 3 sentences or fewer.",
+          "timeframe": "This week"
+        },
+        {
+          "title": "Upload a fresh export next month.",
+          "detail": "Your next report will show how revenue and subscribers changed since this one.",
+          "timeframe": "Next month"
+        }
+      ]
+    },
+    "creator_insights": {
+      "business_snapshot": {
+        "template_id": "advisor_fallback",
+        "headline": "Your numbers are in \u2014 advisor commentary is temporarily unavailable.",
+        "summary": "Data from Patreon was processed successfully, and every metric in this report is computed directly from it. The written advisor analysis could not be generated for this run; the figures below are complete and reliable.",
+        "confidence": "directional",
+        "bullets": [
+          "All revenue, subscriber, and audience metrics in this report are complete."
+        ],
+        "action_label": "What to do next"
+      },
+      "biggest_opportunity": {
+        "template_id": "advisor_fallback",
+        "headline": "Opportunity analysis is temporarily unavailable.",
+        "summary": "This run's advisor commentary could not be generated. Your data is intact \u2014 re-run the report later for the written opportunity analysis, or review the metric sections below in the meantime.",
+        "confidence": "directional",
+        "bullets": [
+          "The deterministic metric sections of this report are unaffected."
+        ],
+        "action_label": "Best next move"
+      }
+    },
+    "creator_insight_inputs": {
+      "creator_score_v1": 43,
+      "creator_score_mode": "coverage_fallback",
+      "source_coverage_score": 43,
+      "audience_momentum_score": null,
+      "engagement_signal_score": null,
+      "total_revenue": 1405.0,
+      "net_revenue": 1405.0,
+      "net_revenue_mom_pct": null,
+      "paid_subscribers": 145,
+      "subscriber_net_growth_pct": null,
+      "platform_concentration_pct": 100.0,
+      "top_platform": "patreon",
+      "source_count": 1,
+      "included_sources": [
+        "patreon"
+      ],
+      "has_instagram": false,
+      "has_tiktok": false,
+      "has_youtube": false,
+      "has_patreon": true,
+      "has_substack": false,
+      "instagram_momentum_band": null,
+      "tiktok_momentum_band": null,
+      "youtube_momentum_band": null,
+      "instagram_engagement_band": null,
+      "tiktok_engagement_band": null,
+      "youtube_engagement_band": null,
+      "report_has_business_metrics": true,
+      "patreon_churn_rate": 0.0881,
+      "platform_payouts_monthly_avg": null,
+      "platform_signals": [
+        {
+          "platform": "patreon",
+          "signal_type": "churn_recovery",
+          "finding": "14 declined Patreon patrons (avg pledge ~$11.43) \u2014 these are people who chose to support you and lapsed, not people who never signed up.",
+          "action": "This week, export your declined patron list from Patreon and send a personal re-engagement email \u2014 acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer. Keep it 3 sentences or fewer.",
+          "projection": "If a win-back email recovered 15-20% of them (a working assumption, not a guarantee), that would be 2\u20133 patrons, roughly $23\u2013$34/month. It needs no new audience.",
+          "confidence": "high",
+          "priority": 2
+        }
+      ],
+      "prior_reports": [],
+      "cohort_benchmarks": [],
+      "trend_basis": "single_snapshot"
+    },
+    "creator_insight_signals": {
+      "high_platform_concentration": true,
+      "extreme_platform_concentration": true,
+      "revenue_drop": false,
+      "revenue_stable": false,
+      "strong_momentum": false,
+      "weak_momentum": false,
+      "no_growth_signals": false,
+      "strong_engagement": false,
+      "weak_engagement": false,
+      "low_creator_health": true,
+      "high_creator_health": false,
+      "partial_confidence": false,
+      "coverage_only_mode": true,
+      "subscriber_health_strong": false,
+      "monetization_weak": false,
+      "has_owned_channels": true,
+      "revenue_exists": true,
+      "recovery_possible": false,
+      "healthy_diversified": false,
+      "high_churn_risk": false,
+      "moderate_churn_risk": true,
+      "churn_data_available": true
+    },
+    "generator": {
+      "build_commit_sha": "unknown",
+      "insight_model_id": "claude-sonnet-5"
+    }
+  },
+  "is_stale": false
+}

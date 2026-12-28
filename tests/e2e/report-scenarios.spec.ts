@@ -22,6 +22,7 @@ const SCENARIOS: Record<string, Scenario> = {
   history: { title: "Combined Report — Feb 2026", platforms: ["patreon", "substack"] },
   five_sources: { title: "Combined Report — Dec 2026", platforms: ["patreon", "substack", "youtube", "instagram", "tiktok"] },
   no_revenue: { title: "YouTube Report — Feb 2026", platforms: ["youtube"] },
+  brand_deals: { title: "Patreon Report — Apr 2026", platforms: ["patreon"] },
 };
 
 async function openReport(page: Page, name: string): Promise<string> {
@@ -142,6 +143,37 @@ test.describe("Report page for the cases a customer can create", () => {
     expect(audience).not.toContain("/100");
     expect(text).not.toContain("2026-04");
     expectNoLeftovers(text);
+  });
+
+  test("brand deals are shown beside subscription income and never added to it", async ({ page }) => {
+    const text = await openReport(page, "brand_deals");
+
+    // Subscription income is stated exactly as it is without a deals file.
+    expect(text).toContain("You earn $1,405 a month from 145 paid subscribers on Patreon.");
+    const glance = (await page.getByTestId("report-hero-at-a-glance").innerText()).replace(/\s+/g, " ");
+    expect(glance).toContain("BUSINESS HEALTH 54/100");
+    expect(text).toContain("Brand deals add an average of $1,317 a month over the last six months (Nov 2025 to Apr 2026).");
+    expect(text).toContain("100% of your subscription income comes from Patreon.");
+
+    const deals = (await page.getByTestId("report-additional-income").innerText()).replace(/\s+/g, " ");
+    expect(deals).toContain("$1,317 a month on average, Nov 2025 to Apr 2026");
+    expect(deals).toContain("Total, Nov 2025 to Apr 2026 $7,900");
+    expect(deals).toContain("Months with a payment 6 of 6");
+    expect(deals).toContain("From NutritionPro $3,700");
+    expect(deals).toContain("$3,600 is booked and not yet paid. It is not counted above.");
+    expect(deals).toContain("It is not part of the Business Health score.");
+    await expect(page.getByTestId("report-business-health-not-measured")).toContainText(
+      "Brand deals and other income are shown separately and are not part of this score.",
+    );
+    // The two are never summed ($1,405 + $1,317), and the cancelled deal is nowhere.
+    expect(text).not.toContain("$2,722");
+    expect(text).not.toContain("WellnessApp");
+    expectNoLeftovers(text);
+  });
+
+  test("a report without a deals file has no brand deals section", async ({ page }) => {
+    await openReport(page, "boundary");
+    await expect(page.getByTestId("report-additional-income")).toHaveCount(0);
   });
 
   test("an upload with no revenue is not shown as zero income", async ({ page }) => {

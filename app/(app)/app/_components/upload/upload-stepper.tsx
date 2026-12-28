@@ -285,7 +285,7 @@ function buildUploadErrorPresentation(reasonCode: string | null, fallbackMessage
   if (normalizedCode === "timeout") {
     return {
       title: "Upload still processing",
-      message: "We could not confirm the upload finished yet. Retry the status check or start over.",
+      message: "We could not confirm the upload finished yet. Retry the status check or choose a different file.",
     };
   }
 
@@ -801,6 +801,9 @@ export default function UploadStepper({
     [clearCurrentReport, selectedPlatformCard, selectedWorkspaceSource, setFailureState, uploadId],
   );
 
+  // Resets this upload form only. Saved sources are removed with Remove or
+  // Clear all data on the page, so the button is not called "Start over":
+  // it was read as removing the files already uploaded, which it never did.
   const resetFlow = useCallback(() => {
     stopPolling();
     clearDragState();
@@ -1252,7 +1255,7 @@ export default function UploadStepper({
               className="inline-flex rounded-lg border border-rose-200/60 px-3 py-1.5 font-medium text-rose-50 transition hover:bg-rose-300/10"
               onClick={resetFlow}
             >
-              Start over
+              Choose a different file
             </button>
             <button
               type="button"
@@ -1526,7 +1529,7 @@ export default function UploadStepper({
                 onClick={resetFlow}
                 className="rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/[0.05] hover:text-white"
               >
-                Start over
+                Choose a different file
               </button>
               <button
                 type="button"
@@ -1573,7 +1576,7 @@ export default function UploadStepper({
                 onClick={resetFlow}
                 className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-white/[0.05]"
               >
-                Start over
+                Choose a different file
               </button>
             </div>
           ) : null}
@@ -1682,7 +1685,7 @@ export default function UploadStepper({
               onClick={resetFlow}
               className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-white/[0.05]"
             >
-              Start over
+              Choose a different file
             </button>
           </div>
         </div>

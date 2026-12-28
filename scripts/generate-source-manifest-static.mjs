@@ -89,8 +89,14 @@ if (checkOnly) {
     process.exit(0);
   }
 
-  const nextContent = produceContent().replace(/\r\n/g, "\n");
-  const existingContent = readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n");
+  // The file records which backend commit it was generated from. That line
+  // differs on every backend commit, so comparing it made this check fail on
+  // any backend change, including ones that leave the manifest untouched
+  // (creator_optimizer #166, 2026-12-28). Compare the manifest, not the stamp.
+  const withoutCommitStamp = (content) =>
+    content.replace(/\r\n/g, "\n").replace(/^\/\/ Generated from creator_optimizer commit: .*\n/m, "");
+  const nextContent = withoutCommitStamp(produceContent());
+  const existingContent = withoutCommitStamp(readFileSync(outputPath, "utf8"));
 
   if (nextContent !== existingContent) {
     console.error(

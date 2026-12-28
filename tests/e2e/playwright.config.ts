@@ -15,6 +15,9 @@ export default defineConfig({
     launchOptions: {
       args: [
         "--host-resolver-rules=MAP app.earnsigma.com 127.0.0.1,MAP www.earnsigma.com 127.0.0.1,MAP earnsigma.com 127.0.0.1",
+        // Production is https. Without this the test origin is not a secure context, the browser has no
+        // crypto.subtle, and every upload fails at its checksum before a request is made.
+        `--unsafely-treat-insecure-origin-as-secure=${baseURL}`,
       ],
     },
   },

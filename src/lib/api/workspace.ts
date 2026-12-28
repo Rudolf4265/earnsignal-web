@@ -69,6 +69,16 @@ type RawWorkspaceDataSourcesResponse = {
   months_present?: string[] | null;
   monthsPresent?: string[] | null;
   sources?: RawWorkspaceDataSource[] | null;
+  additional_income?: RawAdditionalIncomeSource | null;
+  additionalIncome?: RawAdditionalIncomeSource | null;
+};
+
+type RawAdditionalIncomeSource = {
+  state?: NullableString;
+  included_in_next_report?: boolean | null;
+  upload_id?: NullableString;
+  filename?: NullableString;
+  updated_at?: NullableString;
 };
 
 export type WorkspaceSourceReportRole = "report_driving" | "supporting";
@@ -109,6 +119,16 @@ export type WorkspaceDataSourcesResponse = {
   reportDrivingReadySourceCount: number | null;
   reportDrivingIncludedSourceCount: number | null;
   sources: WorkspaceDataSource[];
+  /** The creator's deals file (brand deals and other income). Not a platform source; null when none is uploaded. */
+  additionalIncome: WorkspaceAdditionalIncomeSource | null;
+};
+
+export type WorkspaceAdditionalIncomeSource = {
+  state: WorkspaceDataSourceState;
+  includedInNextReport: boolean;
+  uploadId: string | null;
+  filename: string | null;
+  updatedAt: string | null;
 };
 
 const WORKSPACE_DATA_SOURCE_STATES = new Set<WorkspaceDataSourceState>(["missing", "processing", "ready", "failed"]);
@@ -196,6 +216,25 @@ function normalizeWorkspaceDataSource(raw: RawWorkspaceDataSource): WorkspaceDat
   };
 }
 
+function normalizeAdditionalIncomeSource(
+  raw: RawAdditionalIncomeSource | null | undefined,
+): WorkspaceAdditionalIncomeSource | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const state = normalizeNullableString(raw.state) as WorkspaceDataSourceState | null;
+  if (!state || !WORKSPACE_DATA_SOURCE_STATES.has(state) || state === "missing") {
+    return null;
+  }
+  return {
+    state,
+    includedInNextReport: raw.included_in_next_report === true,
+    uploadId: normalizeNullableString(raw.upload_id),
+    filename: normalizeNullableString(raw.filename),
+    updatedAt: normalizeNullableString(raw.updated_at),
+  };
+}
+
 export function normalizeWorkspaceDataSourcesResponse(
   raw: RawWorkspaceDataSourcesResponse | null | undefined,
 ): WorkspaceDataSourcesResponse {
@@ -226,6 +265,7 @@ export function normalizeWorkspaceDataSourcesResponse(
       raw?.report_driving_included_source_count ?? raw?.reportDrivingIncludedSourceCount,
     ),
     sources,
+    additionalIncome: normalizeAdditionalIncomeSource(raw?.additional_income ?? raw?.additionalIncome),
   };
 }
 

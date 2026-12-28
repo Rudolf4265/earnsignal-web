@@ -2040,6 +2040,54 @@ export default function ReportPage() {
                   </div>
                 </DocumentSection>
 
+                {narrativeModel?.additionalIncome ? (
+                  <DocumentSection
+                    number={nextSectionNumber()}
+                    title="Brand deals and other income"
+                    subtitle="From your deals file. Shown beside your subscription income and never added to it."
+                    testId="report-additional-income"
+                  >
+                    <div className="space-y-5">
+                      {narrativeModel.additionalIncome.hasIncomeInWindow ? (
+                        <>
+                          <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+                            <p className="text-[2.4rem] font-semibold leading-none tracking-[-0.04em] text-brand-text-primary" data-testid="report-additional-income-average">
+                              {narrativeModel.additionalIncome.monthlyAverageLabel}
+                            </p>
+                            <p className="text-sm text-brand-text-muted">
+                              a month on average, {narrativeModel.additionalIncome.windowLabel}
+                            </p>
+                          </div>
+                          <div className={reportDocumentTableClassName}>
+                            <table className="min-w-full divide-y divide-brand-border/60">
+                              <tbody className="divide-y divide-brand-border/55 bg-transparent">
+                                {narrativeModel.additionalIncome.rows.map((row) => (
+                                  <tr key={row.label} className="text-sm text-brand-text-secondary" data-testid="report-additional-income-row">
+                                    <td className="px-4 py-3 font-semibold text-brand-text-primary">{row.label}</td>
+                                    <td className="px-4 py-3 text-right">{row.value}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="max-w-3xl text-sm leading-7 text-brand-text-secondary" data-testid="report-additional-income-stale">
+                          {narrativeModel.additionalIncome.staleNote}
+                        </p>
+                      )}
+                      {narrativeModel.additionalIncome.pipelineNote ? (
+                        <p className="max-w-3xl text-sm leading-7 text-brand-text-secondary" data-testid="report-additional-income-pipeline">
+                          {narrativeModel.additionalIncome.pipelineNote}
+                        </p>
+                      ) : null}
+                      <p className="max-w-3xl text-sm leading-7 text-brand-text-muted">
+                        Paid and delivered deals count as income. Deal income arrives unevenly, so it is averaged over six months, with empty months counted as zero. It is not part of the Business Health score.
+                      </p>
+                    </div>
+                  </DocumentSection>
+                ) : null}
+
                 <DocumentSection
                   number={nextSectionNumber()}
                   title="Subscriber structure"

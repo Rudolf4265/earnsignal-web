@@ -1332,6 +1332,15 @@ function readAudienceGrowthSignals(records: Record<string, unknown>[]): ReportAu
     subscribers_trend: "Subscribers Trend",
     views_or_watch_time_trend: "Views / Watch Time Trend",
     ctr_trend: "CTR Trend",
+    // One period of data: that period's totals, not a change (backend sends these
+    // instead of the *_trend keys when there is nothing to compare with).
+    followers_net_latest: "Net new followers",
+    reach_latest: "Reach",
+    interactions_latest: "Interactions",
+    video_views_latest: "Video views",
+    subscribers_net_latest: "Net new subscribers",
+    views_latest: "Views",
+    watch_time_hours_latest: "Watch time (hours)",
   };
 
   const platformCards = Array.isArray(raw.platform_cards)

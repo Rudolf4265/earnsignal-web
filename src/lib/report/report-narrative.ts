@@ -148,8 +148,14 @@ export type BusinessHealth = {
   bandLabel: string | null;
   confidence: string | null;
   measured: BusinessHealthComponent[];
-  /** Named, never scored: these need more than one month of data. */
+  /** Named, never scored. */
   notMeasured: string[];
+  /**
+   * Why each unmeasured part is unmeasured, in the backend's words. The page
+   * used to add "These need more than one month of data" itself, which is
+   * wrong for tiers and churn and was still shown on a creator's second report.
+   */
+  notMeasuredNote: string | null;
 };
 
 const BAND_LABELS: Record<string, string> = { strong: "Strong", solid: "Solid", mixed: "Mixed", at_risk: "At risk" };
@@ -163,6 +169,10 @@ export function readBusinessHealth(artifact: unknown): BusinessHealth | null {
   }
 
   const components = records(raw.components);
+  const notMeasured = components
+    .filter((component) => component.measured !== true)
+    .map((component) => text(component.label))
+    .filter((label): label is string => label !== null);
   return {
     version: text(raw.version),
     score,
@@ -177,11 +187,18 @@ export function readBusinessHealth(artifact: unknown): BusinessHealth | null {
         scoreLabel: `${Math.round(finite(component.score) as number)}/100`,
         valueLabel: text(component.value_label) ?? "",
       })),
-    notMeasured: components
-      .filter((component) => component.measured !== true)
-      .map((component) => text(component.label))
-      .filter((label): label is string => label !== null),
+    notMeasured,
+    notMeasuredNote:
+      text(raw.not_measured_note) ??
+      (notMeasured.length > 0 ? `Not measured, and not counted in the score: ${notMeasured.join(", ")}.` : null),
   };
+}
+
+/** Why there is no Business Health score, when the backend says there is none (e.g. no revenue in the upload). */
+export function readBusinessHealthNotScoredReason(artifact: unknown): string | null {
+  const root = readReportRoot(artifact);
+  const raw = root && isRecord(root.business_health) ? root.business_health : null;
+  return raw && finite(raw.score) === null ? text(raw.not_scored_reason) : null;
 }
 
 export type RiskLevel = "low" | "moderate" | "high";
@@ -244,8 +261,16 @@ export function readTierRows(artifact: unknown): TierRow[] {
 }
 
 export type NarrativeGlance = {
-  /** Month-over-month revenue change, or "Not measured yet". Never a direction that was not measured. */
+  /** Revenue change, or "Not measured yet". Never a direction that was not measured. */
   growthLabel: string;
+  /** What the change is measured against: "vs prior month" or "since 15 Nov 2026". Null when not measured. */
+  growthCaption: string | null;
+  /** One sentence on the change since the creator's previous report, when that is the measurement. */
+  sinceLastReportNote: string | null;
+  /** Which export each platform's figures come from, when they are from different months. */
+  sourceDatesNote: string | null;
+  /** False when the report found no revenue: income figures are then not shown as $0. */
+  hasRevenue: boolean;
   /** e.g. "62% Patreon": a share, shown as a percentage of income. */
   largestPlatformLabel: string | null;
   platformRiskText: string | null;
@@ -267,10 +292,40 @@ export function readNarrativeGlance(artifact: unknown): NarrativeGlance {
     .sort((a, b) => b.share - a.share);
   const outlook = sections && isRecord(sections.outlook) ? sections.outlook : null;
   const explanation = (key: string): string | null => (outlook && isRecord(outlook[key]) ? text((outlook[key] as UnknownRecord).explanation) : null);
+  const hasRevenue = records(sections && isRecord(sections.platform_mix) ? sections.platform_mix.shares : null).some(
+    (row) => (finite(row.revenue) ?? 0) > 0,
+  );
+
+  // Month over month when the report has months to compare; otherwise the
+  // change since the creator's previous report, which is how someone who
+  // uploads a current export each month sees growth at all.
+  const history = root && isRecord(root.report_history) ? root.report_history : null;
+  const since = history && isRecord(history.since_last_report) ? history.since_last_report : null;
+  const sincePct = since ? finite(since.revenue_change_pct) : null;
+  const sinceLabel = since ? text(since.label) : null;
+  const sinceRevenue = since ? finite(since.net_revenue) : null;
+  const signed = (value: number): string => `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
+  let growthLabel = NOT_MEASURED_LABEL;
+  let growthCaption: string | null = null;
+  let sinceLastReportNote: string | null = null;
+  if (delta !== null) {
+    growthLabel = signed(delta);
+    growthCaption = "vs prior month";
+  } else if (sincePct !== null && sinceLabel) {
+    growthLabel = signed(sincePct);
+    growthCaption = `since ${sinceLabel}`;
+    const direction = Math.abs(sincePct) < 0.05 ? "level with" : sincePct > 0 ? `up ${sincePct.toFixed(1)}% since` : `down ${Math.abs(sincePct).toFixed(1)}% since`;
+    sinceLastReportNote = `Revenue is ${direction} your ${sinceLabel} report${sinceRevenue !== null ? ` (${currency(sinceRevenue)} then)` : ""}.`;
+  }
+  const alignment = root && isRecord(root.source_alignment) ? root.source_alignment : null;
 
   return {
-    growthLabel: delta === null ? NOT_MEASURED_LABEL : `${delta > 0 ? "+" : ""}${delta.toFixed(1)}%`,
-    largestPlatformLabel: shares.length > 0 ? `${Math.round(shares[0].share * 100)}% ${shares[0].platform}` : null,
+    growthLabel,
+    growthCaption,
+    sinceLastReportNote,
+    sourceDatesNote: alignment ? text(alignment.note) : null,
+    hasRevenue,
+    largestPlatformLabel: hasRevenue && shares.length > 0 ? `${Math.round(shares[0].share * 100)}% ${shares[0].platform}` : null,
     platformRiskText: explanation("platform_risk_outlook"),
     churnRiskText: explanation("churn_outlook"),
     periodLabel: root ? text(root.trend_history_label) : null,
@@ -280,6 +335,8 @@ export function readNarrativeGlance(artifact: unknown): NarrativeGlance {
 export type ReportNarrativePageModel = {
   narrative: ReportNarrative;
   health: BusinessHealth | null;
+  /** Set when the backend sent Business Health with no score and said why. */
+  healthNotScoredReason: string | null;
   riskLabels: RiskLabels | null;
   tierRows: TierRow[];
   glance: NarrativeGlance;
@@ -294,6 +351,7 @@ export function buildReportNarrativePageModel(artifact: unknown): ReportNarrativ
   return {
     narrative,
     health: readBusinessHealth(artifact),
+    healthNotScoredReason: readBusinessHealthNotScoredReason(artifact),
     riskLabels: readRiskLabels(artifact),
     tierRows: readTierRows(artifact),
     glance: readNarrativeGlance(artifact),

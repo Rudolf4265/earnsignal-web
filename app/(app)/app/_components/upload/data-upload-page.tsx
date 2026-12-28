@@ -64,6 +64,19 @@ type SourceListSectionProps = {
 
 // ─── Platform logos shown in Phase 1 intro ───────────────────────────────────
 
+// Launch scope (2026-12-28).
+//
+// The "Additional income" step is off. A sponsorship CSV uploaded there was
+// accepted with "will be included in the next report" and never reached one: a
+// report run reads only the five platform sources. The step also holds the
+// typed platform payouts, which no creator has used and no report has been
+// checked with. Turn this on again only together with a report that shows both.
+const ADDITIONAL_INCOME_STEP_ENABLED: boolean = false;
+
+// TikTok is labelled Beta: it has only been checked with our own test files,
+// and the one-archive TikTok download in those files is refused at upload.
+const BETA_PLATFORM_IDS: ReadonlySet<string> = new Set(["tiktok"]);
+
 const WIZARD_PLATFORMS = [
   { id: "patreon", label: "Patreon", logo: "/platforms/patreon.svg" },
   { id: "substack", label: "Substack", logo: "/platforms/substack.svg" },
@@ -71,6 +84,14 @@ const WIZARD_PLATFORMS = [
   { id: "instagram", label: "Instagram", logo: "/platforms/instagram.svg" },
   { id: "tiktok", label: "TikTok", logo: "/platforms/tiktok.svg" },
 ] as const;
+
+function BetaTag() {
+  return (
+    <span className="rounded-full border border-white/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+      Beta
+    </span>
+  );
+}
 
 // ─── Wizard progress bar ─────────────────────────────────────────────────────
 
@@ -81,11 +102,12 @@ function WizardProgressBar({
   phase: UploadPhase;
   onNavigateBack: (p: UploadPhase) => void;
 }) {
-  const steps: { label: string; phase: UploadPhase }[] = [
+  const allSteps: { label: string; phase: UploadPhase }[] = [
     { label: "Your platforms", phase: 1 },
     { label: "Additional income", phase: 2 },
     { label: "Review & run", phase: 3 },
   ];
+  const steps = allSteps.filter((step) => ADDITIONAL_INCOME_STEP_ENABLED || step.phase !== 2);
 
   return (
     <nav aria-label="Upload steps" className="flex items-center gap-0">
@@ -119,7 +141,7 @@ function WizardProgressBar({
                     <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 ) : (
-                  stepPhase
+                  i + 1
                 )}
               </span>
               <span
@@ -188,6 +210,7 @@ function Phase1Intro({ connectedPlatformIds }: { connectedPlatformIds?: Readonly
               <span className={["text-xs font-medium", isConnected ? "text-teal-300" : "text-slate-300"].join(" ")}>
                 {p.label}
               </span>
+              {BETA_PLATFORM_IDS.has(p.id) ? <BetaTag /> : null}
               {isConnected && (
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="text-brand-accent-teal shrink-0">
                   <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -390,7 +413,10 @@ function SourceRow({ item, onUploadAction, onRemove }: SourceRowProps) {
           <Image src={item.icon} alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
         </div>
         <div className="min-w-0 space-y-1">
-          <h3 className="truncate text-sm font-semibold text-white">{item.name}</h3>
+          <h3 className="flex items-center gap-2 truncate text-sm font-semibold text-white">
+            {item.name}
+            {BETA_PLATFORM_IDS.has(item.id) ? <BetaTag /> : null}
+          </h3>
           <p className="text-xs leading-5 text-slate-400">{metaLabel}</p>
         </div>
       </div>
@@ -1035,7 +1061,9 @@ export default function DataUploadPage() {
         <section className="space-y-2">
           <h1 className="text-3xl font-semibold text-white">Your Report Workspace</h1>
           <p className="max-w-3xl text-sm leading-6 text-slate-300">
-            Upload your platform data, add any additional income, then run your report.
+            {ADDITIONAL_INCOME_STEP_ENABLED
+              ? "Upload your platform data, add any additional income, then run your report."
+              : "Upload your platform data, then run your report."}
           </p>
         </section>
       )}
@@ -1086,7 +1114,7 @@ export default function DataUploadPage() {
             <button
               type="button"
               disabled={platformConnectedCount === 0}
-              onClick={() => setUploadPhase(2)}
+              onClick={() => setUploadPhase(ADDITIONAL_INCOME_STEP_ENABLED ? 2 : 3)}
               className={buttonClassName({
                 variant: "primary",
                 className:
@@ -1100,7 +1128,7 @@ export default function DataUploadPage() {
       )}
 
       {/* ── Phase 2: Additional income ────────────────────────────────────── */}
-      {uploadPhase === 2 && (
+      {ADDITIONAL_INCOME_STEP_ENABLED && uploadPhase === 2 && (
         <>
           <IncomeGate
             answer={incomeAnswer}
@@ -1205,10 +1233,10 @@ export default function DataUploadPage() {
           <div>
             <button
               type="button"
-              onClick={() => setUploadPhase(2)}
+              onClick={() => setUploadPhase(ADDITIONAL_INCOME_STEP_ENABLED ? 2 : 1)}
               className="text-sm font-medium text-slate-400 underline underline-offset-4 transition hover:text-white"
             >
-              ← Back to additional income
+              {ADDITIONAL_INCOME_STEP_ENABLED ? "← Back to additional income" : "← Back to your platforms"}
             </button>
           </div>
         </>

@@ -1,0 +1,33 @@
+{
+ "worksheet": {
+  "version": "tw-1",
+  "title": "Tax worksheet for your accountant",
+  "label": "Estimated tax",
+  "status": "not_set_up",
+  "country": "US",
+  "tax_year": 2026,
+  "as_of": "2026-04-28",
+  "as_of_label": "28 Apr 2026",
+  "disclaimer": "This worksheet is an estimate for planning, worked out from the figures shown, for your accountant to review. It is not tax advice, it has not been reviewed by a tax professional, and it is not a statement of what you owe. EarnSigma is not a tax preparer. Your accountant is responsible for your taxes.",
+  "reviewed_by_tax_professional": false,
+  "report": {
+   "report_id": "daeed9de-f9ce-4f12-b509-cba48e7897e9",
+   "month": "2026-04",
+   "month_label": "Apr 2026"
+  },
+  "message": "This worksheet is for creators who pay tax in the United States. Confirm that you do and it will be worked out from your Apr 2026 report.",
+  "next_payment": {
+   "tax_year": 2026,
+   "number": 2,
+   "due": "2026-06-15",
+   "due_label": "15 Jun 2026",
+   "days_until": 48,
+   "period_label": "1 Apr 2026 to 31 May 2026",
+   "date_is_published": true,
+   "note": null,
+   "period_income": null,
+   "period_set_aside": null,
+   "period_note": null
+  }
+ }
+}

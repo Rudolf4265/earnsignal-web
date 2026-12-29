@@ -1,0 +1,407 @@
+{
+ "worksheet": {
+  "version": "tw-1",
+  "title": "Tax worksheet for your accountant",
+  "label": "Estimated tax",
+  "status": "ready",
+  "country": "US",
+  "tax_year": 2026,
+  "as_of": "2026-04-28",
+  "as_of_label": "28 Apr 2026",
+  "disclaimer": "This worksheet is an estimate for planning, worked out from the figures shown, for your accountant to review. It is not tax advice, it has not been reviewed by a tax professional, and it is not a statement of what you owe. EarnSigma is not a tax preparer. Your accountant is responsible for your taxes.",
+  "reviewed_by_tax_professional": false,
+  "report": {
+   "report_id": "daeed9de-f9ce-4f12-b509-cba48e7897e9",
+   "month": "2026-04",
+   "month_label": "Apr 2026"
+  },
+  "headline": {
+   "label": "Estimated set-aside for 2026",
+   "value": "$4,085.55",
+   "amount": 4085.55,
+   "detail": "26.1% of an estimated profit of $15,635.75."
+  },
+  "inputs": {
+   "us_taxpayer": true,
+   "expenses_amount": null,
+   "expenses_share": 0.15,
+   "income_tax_rate": 0.12,
+   "year_to_date_income": null,
+   "other_income_to_date": null,
+   "fill_unknown_months": false
+  },
+  "income": {
+   "months": [
+    {
+     "month": "2026-01",
+     "label": "Jan 2026",
+     "subscriptions": 0.0,
+     "basis": "unknown",
+     "basis_label": "No data",
+     "deals": 2000.0,
+     "total": 2000.0
+    },
+    {
+     "month": "2026-02",
+     "label": "Feb 2026",
+     "subscriptions": 0.0,
+     "basis": "unknown",
+     "basis_label": "No data",
+     "deals": 1200.0,
+     "total": 1200.0
+    },
+    {
+     "month": "2026-03",
+     "label": "Mar 2026",
+     "subscriptions": 0.0,
+     "basis": "unknown",
+     "basis_label": "No data",
+     "deals": 1500.0,
+     "total": 1500.0
+    },
+    {
+     "month": "2026-04",
+     "label": "Apr 2026",
+     "subscriptions": 1405.0,
+     "basis": "from_your_data",
+     "basis_label": "From your report",
+     "deals": 1050.0,
+     "total": 2455.0
+    },
+    {
+     "month": "2026-05",
+     "label": "May 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-06",
+     "label": "Jun 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-07",
+     "label": "Jul 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-08",
+     "label": "Aug 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-09",
+     "label": "Sep 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-10",
+     "label": "Oct 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-11",
+     "label": "Nov 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    },
+    {
+     "month": "2026-12",
+     "label": "Dec 2026",
+     "subscriptions": 1405.0,
+     "basis": "projected_at_current_rate",
+     "basis_label": "Projected",
+     "deals": 0.0,
+     "total": 1405.0
+    }
+   ],
+   "months_replaced_by_typed_total": false,
+   "year_to_date": 7155.0,
+   "rest_of_year": 11240.0,
+   "annual_total": 18395.0,
+   "unknown_months": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+   ],
+   "deals_delivered_not_paid": 0.0
+  },
+  "estimate": {
+   "tax_year": 2026,
+   "gross_income": 18395.0,
+   "expenses": 2759.25,
+   "net_profit": 15635.75,
+   "self_employment_tax": {
+    "applies": true,
+    "net_earnings": 14439.62,
+    "social_security_base": 14439.62,
+    "social_security_tax": 1790.51,
+    "medicare_tax": 418.75,
+    "total": 2209.26,
+    "deductible_half": 1104.63
+   },
+   "income_tax_rate": 0.12,
+   "income_tax_set_aside": 1876.29,
+   "total_set_aside": 4085.55,
+   "share_of_income": 0.2221011144332699,
+   "share_of_profit": 0.26129542874502343,
+   "self_employment_share_of_profit": 0.14129542874502343,
+   "rule_of_thumb": [
+    {
+     "share": 0.25,
+     "amount": 3908.94,
+     "self_employment_tax": 2209.26,
+     "left_for_income_tax": 1699.68,
+     "income_tax_rate_covered": 0.10870473114497226,
+     "covers_chosen_rate": false,
+     "difference": -176.61
+    },
+    {
+     "share": 0.3,
+     "amount": 4690.73,
+     "self_employment_tax": 2209.26,
+     "left_for_income_tax": 2481.47,
+     "income_tax_rate_covered": 0.15870489103496793,
+     "covers_chosen_rate": true,
+     "difference": 605.18
+    }
+   ],
+   "flags": [
+    "includes_projected_months",
+    "has_unknown_months",
+    "not_reviewed_by_a_tax_professional"
+   ],
+   "reviewed_by_tax_professional": false
+  },
+  "groups": [
+   {
+    "heading": "Income",
+    "rows": [
+     {
+      "key": "year_to_date",
+      "label": "Income so far in 2026",
+      "value": "$7,155.00",
+      "amount": 7155.0,
+      "note": "Made up of subscription income for Apr 2026, $5,750.00 of deal payments received. There is no data for Jan to Mar 2026: counted as $0."
+     },
+     {
+      "key": "rest_of_year",
+      "label": "Rest of 2026, projected",
+      "value": "$11,240.00",
+      "amount": 11240.0,
+      "note": "May to Dec 2026 at $1,405.00 a month, the figure in your Apr 2026 report. Deal income is not projected."
+     },
+     {
+      "key": "gross_income",
+      "label": "Income for 2026",
+      "value": "$18,395.00",
+      "amount": 18395.0,
+      "note": null
+     }
+    ]
+   },
+   {
+    "heading": "Profit",
+    "rows": [
+     {
+      "key": "expenses",
+      "label": "Business expenses (15% of income, typed by you)",
+      "value": "$2,759.25",
+      "amount": 2759.25,
+      "note": null
+     },
+     {
+      "key": "net_profit",
+      "label": "Profit (income less expenses)",
+      "value": "$15,635.75",
+      "amount": 15635.75,
+      "note": null
+     }
+    ]
+   },
+   {
+    "heading": "Self-employment tax",
+    "rows": [
+     {
+      "key": "net_earnings",
+      "label": "Net earnings (92.35% of profit)",
+      "value": "$14,439.62",
+      "amount": 14439.62,
+      "note": null
+     },
+     {
+      "key": "social_security_tax",
+      "label": "Social Security part (12.4% of $14,439.62)",
+      "value": "$1,790.51",
+      "amount": 1790.51,
+      "note": null
+     },
+     {
+      "key": "medicare_tax",
+      "label": "Medicare part (2.9% of net earnings)",
+      "value": "$418.75",
+      "amount": 418.75,
+      "note": null
+     },
+     {
+      "key": "self_employment_tax",
+      "label": "Self-employment tax",
+      "value": "$2,209.26",
+      "amount": 2209.26,
+      "note": null
+     }
+    ]
+   },
+   {
+    "heading": "Set-aside",
+    "rows": [
+     {
+      "key": "income_tax",
+      "label": "Income tax at the rate you chose (12% of profit)",
+      "value": "$1,876.29",
+      "amount": 1876.29,
+      "note": null
+     },
+     {
+      "key": "total_set_aside",
+      "label": "Estimated set-aside for 2026",
+      "value": "$4,085.55",
+      "amount": 4085.55,
+      "note": null
+     },
+     {
+      "key": "share_of_profit",
+      "label": "As a share of profit",
+      "value": "26.1%",
+      "amount": null,
+      "note": null
+     },
+     {
+      "key": "monthly_set_aside",
+      "label": "From $1,405.00 of monthly subscription income, at the same share",
+      "value": "$312.05",
+      "amount": 312.05,
+      "note": null
+     }
+    ]
+   }
+  ],
+  "rule_of_thumb": {
+   "heading": "Does setting aside 25% to 30% cover it?",
+   "intro": "Guides for the self-employed often say to set aside 25% to 30% of profit for self-employment tax and income tax together. Against your figures:",
+   "checks": [
+    {
+     "share": 0.25,
+     "label": "Setting aside 25% of profit",
+     "amount": 3908.94,
+     "amount_label": "$3,908.94",
+     "left_for_income_tax": 1699.68,
+     "left_for_income_tax_label": "$1,699.68",
+     "income_tax_rate_covered": 0.10870473114497226,
+     "income_tax_rate_covered_label": "10.9%",
+     "covers_chosen_rate": false,
+     "difference": -176.61,
+     "verdict": "Short of your 12% by $176.61."
+    },
+    {
+     "share": 0.3,
+     "label": "Setting aside 30% of profit",
+     "amount": 4690.73,
+     "amount_label": "$4,690.73",
+     "left_for_income_tax": 2481.47,
+     "left_for_income_tax_label": "$2,481.47",
+     "income_tax_rate_covered": 0.15870489103496793,
+     "income_tax_rate_covered_label": "15.9%",
+     "covers_chosen_rate": true,
+     "difference": 605.18,
+     "verdict": "Covers your 12%, with $605.18 over."
+    }
+   ]
+  },
+  "next_payment": {
+   "tax_year": 2026,
+   "number": 2,
+   "due": "2026-06-15",
+   "due_label": "15 Jun 2026",
+   "days_until": 48,
+   "period_label": "1 Apr 2026 to 31 May 2026",
+   "date_is_published": true,
+   "note": null,
+   "period_income": 3860.0,
+   "period_set_aside": 857.31,
+   "period_note": "Income shown for this period is $3,860.00. At this worksheet's share that sets aside $857.31. This is not the payment due: your accountant works that out, and it can depend on last year's tax."
+  },
+  "notes": [
+   "There is no data for Jan to Mar 2026. Those months are counted as $0, so this is likely too low. Type your income for the year so far, or choose to fill them at your current monthly figure.",
+   "The income-tax rate is a share of profit that you chose. It is not a tax bracket: a bracket applies to income after deductions this worksheet does not know, so typing your bracket sets aside more.",
+   "Deals are counted in the month the payment was received.",
+   "Income is as your platforms report it, before their fees. Platform fees are usually a business expense.",
+   "Federal only. State and local tax are not included.",
+   "It assumes no wages from a job, no other household income, and no credits or deductions beyond the expenses typed in."
+  ],
+  "sources": [
+   {
+    "key": "self_employment_tax",
+    "url": "https://www.irs.gov/taxtopics/tc554",
+    "checked": "2026-12-28",
+    "says": "Self-employment tax is 12.4% for Social Security plus 2.9% for Medicare. It generally applies to 92.35% of net earnings from self-employment, and is usually owed from $400 of net earnings."
+   },
+   {
+    "key": "social_security_wage_base",
+    "url": "https://www.ssa.gov/oact/cola/cbb.html",
+    "checked": "2026-12-28",
+    "says": "The contribution and benefit base (taxable maximum) is $184,500 for 2026 and $192,300 for 2027."
+   },
+   {
+    "key": "additional_medicare",
+    "url": "https://www.irs.gov/taxtopics/tc560",
+    "checked": "2026-12-28",
+    "says": "A 0.9% Additional Medicare Tax applies to self-employment income above $250,000 (married filing jointly), $125,000 (married filing separately) or $200,000 (everyone else)."
+   },
+   {
+    "key": "estimated_tax_minimum",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+    "checked": "2026-12-28",
+    "says": "In most cases estimated tax must be paid when at least $1,000 in tax is expected for the year (one of two conditions)."
+   },
+   {
+    "key": "payment_periods",
+    "url": "https://www.irs.gov/node/19296",
+    "checked": "2026-12-28",
+    "says": "Four payment periods: 1 Jan to 31 Mar, due 15 Apr; 1 Apr to 31 May, due 15 Jun; 1 Jun to 31 Aug, due 15 Sep; 1 Sep to 31 Dec, due 15 Jan of the following year."
+   },
+   {
+    "key": "payment_due_dates",
+    "url": "https://www.irs.gov/pub/irs-pdf/f1040es.pdf",
+    "checked": "2026-12-28",
+    "says": "2026 Form 1040-ES payment due dates: 15 Apr 2026, 15 Jun 2026, 15 Sep 2026, 15 Jan 2027."
+   }
+  ]
+ }
+}

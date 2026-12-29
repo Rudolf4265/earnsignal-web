@@ -165,6 +165,13 @@ test.describe("Report page for the cases a customer can create", () => {
     await expect(page.getByTestId("report-business-health-not-measured")).toContainText(
       "Brand deals and other income are shown separately and are not part of this score.",
     );
+    // A full report links to the tax worksheet worked out from it. The report itself says nothing about tax.
+    const worksheetLink = page.getByTestId("report-tax-worksheet-link");
+    await expect(worksheetLink).toContainText("It is an estimate for planning, not tax advice, and it does not say what you owe.");
+    await expect(worksheetLink.getByRole("link", { name: "Open the tax worksheet" })).toHaveAttribute(
+      "href",
+      "/app/tax?report_id=rep_scenario_brand_deals",
+    );
     // The two are never summed ($1,405 + $1,317), and the cancelled deal is nowhere.
     expect(text).not.toContain("$2,722");
     expect(text).not.toContain("WellnessApp");
@@ -188,6 +195,8 @@ test.describe("Report page for the cases a customer can create", () => {
     );
     expect(text).not.toContain("You earn $0");
     expect(text).not.toContain("0/100");
+    // No income, no Business Health: nothing to start a tax worksheet from.
+    await expect(page.getByTestId("report-tax-worksheet-link")).toHaveCount(0);
     expectNoLeftovers(text);
   });
 });

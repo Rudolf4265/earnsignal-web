@@ -789,7 +789,8 @@ function buildKeyFindings(model: ReportDetailPresentationModel, wowSummary: Repo
     });
   }
 
-  if (growth) {
+  // "--" means growth was not measured. It starts with a minus sign and used to read "Revenue trend is down".
+  if (growth && /[a-z0-9]/i.test(growth.value)) {
     const normalizedGrowth = growth.value.toLowerCase();
     const growthHeadline =
       normalizedGrowth.includes("down") || growth.value.startsWith("-")

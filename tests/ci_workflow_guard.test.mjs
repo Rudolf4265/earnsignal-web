@@ -58,11 +58,17 @@ test("the e2e truth gate cannot report success without running", async () => {
   assert.equal(source.includes("npm run test:e2e:truth"), true);
 });
 
-test("skipped cross-repo guards in CI announce that they did not run", async () => {
+test("every CI check runs: none is optional, tolerated or replaced by a job that only says it was skipped", async () => {
   const source = await readFile(path.join(workflowsDir, "ci.yml"), "utf8");
+  const code = source.replace(/^\s*#.*$/gm, "");
 
-  assert.equal(source.includes("::warning title=api:generate:check DID NOT RUN::"), true);
-  assert.equal(source.includes("::warning title=source-manifest check DID NOT RUN::"), true);
+  assert.equal(code.includes("continue-on-error"), false);
+  assert.equal(/skipp?(ed|ing)|optional|DID NOT RUN/i.test(code), false);
+  // The browser tests run on every push, all four parts of them.
+  const e2e = code.slice(code.indexOf("\n  e2e:"));
+  assert.equal(/^ {4}if:/m.test(e2e), false);
+  assert.match(e2e, /shard: \[1, 2, 3, 4\]/);
+  assert.equal(e2e.includes("npm run test:e2e -- --shard=${{ matrix.shard }}/4"), true);
   // ripgrep is not guaranteed on hosted runners.
   assert.equal(/\brg -q\b/.test(source), false);
 });

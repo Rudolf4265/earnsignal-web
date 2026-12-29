@@ -5,12 +5,6 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
-    inputs:
-      run_e2e:
-        description: "Run optional Playwright e2e job"
-        required: false
-        type: boolean
-        default: false
 
 jobs:
   verify:
@@ -163,35 +157,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Check generated OpenAPI types (optional)
-        env:
-          OPENAPI_SCHEMA_URL_VAR: ${{ vars.OPENAPI_SCHEMA_URL }}
-          OPENAPI_SCHEMA_URL_SECRET: ${{ secrets.OPENAPI_SCHEMA_URL }}
-        run: |
-          set -euo pipefail
-          OPENAPI_SCHEMA_URL="${OPENAPI_SCHEMA_URL_VAR:-}"
-          if [ -z "$OPENAPI_SCHEMA_URL" ]; then
-            OPENAPI_SCHEMA_URL="${OPENAPI_SCHEMA_URL_SECRET:-}"
-          fi
-
-          if [ -z "$OPENAPI_SCHEMA_URL" ]; then
-            echo "::warning title=api:generate:check DID NOT RUN::OPENAPI_SCHEMA_URL is not set, so generated API types were NOT checked against the backend OpenAPI schema. This step passing is not evidence of contract parity."
-            exit 0
-          fi
-
-          export OPENAPI_SCHEMA_URL
-          npm run api:generate:check
-
-      - name: Check generated source manifest (optional)
-        run: |
-          set -euo pipefail
-          # Skips gracefully when creator_optimizer is not available in the CI environment.
-          # To enforce: clone creator_optimizer as a sibling directory before this step,
-          # or set CREATOR_OPTIMIZER_REPO to its path.
-          if [ ! -d "${CREATOR_OPTIMIZER_REPO:-../creator_optimizer}" ]; then
-            echo "::warning title=source-manifest check DID NOT RUN::creator_optimizer is not checked out in CI, so the static source manifest was NOT compared with backend truth. This step passing is not evidence of parity."
-          fi
-          npm run source-manifest:generate:check
+      # The generated API types, source manifest and sample report are compared
+      # with the backend in the backend's own CI (guardrails.yml, "Frontend
+      # Contract Sync"). That repository is private, so it cannot be done here;
+      # the two "optional" steps that used to stand here had never run.
 
       - name: Build
         run: npm run build
@@ -199,13 +168,23 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: E2E status
-        run: echo "Playwright e2e is optional and skipped by default in CI."
-
+  # The app in a real browser against stubbed API answers, so it needs no
+  # secrets. Until 2026-12-29 this ran only by hand and a green "e2e-skipped"
+  # job stood in for it.
   e2e:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_e2e == true }}
-    needs: verify
+    name: e2e (${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://e2e-local.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: e2e-anon-key
+      NEXT_PUBLIC_API_BASE_URL: https://api.e2e.test
+      # Off for customers; on here so the worksheet stays tested.
+      NEXT_PUBLIC_TAX_WORKSHEET_ENABLED: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -309,30 +288,21 @@ jobs:
           exit 1
 
       - name: Install e2e dependencies
-        id: e2e_deps
-        continue-on-error: true
         run: npm --prefix tests/e2e ci
 
-      - name: Install Playwright browsers (optional job)
-        id: e2e_browsers
-        if: ${{ steps.e2e_deps.outcome == 'success' }}
-        continue-on-error: true
-        run: npm --prefix tests/e2e exec playwright install --with-deps
+      - name: Install Playwright browser
+        run: npm --prefix tests/e2e exec playwright install --with-deps chromium
 
       - name: Build app
         run: npm run build
 
       - name: Run e2e tests
-        if: ${{ steps.e2e_deps.outcome == 'success' && steps.e2e_browsers.outcome == 'success' }}
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
 
-      - name: Skip e2e on Playwright install restrictions
-        if: ${{ steps.e2e_deps.outcome != 'success' || steps.e2e_browsers.outcome != 'success' }}
-        run: echo "Playwright install blocked or unavailable; skipping e2e run."
-
-  e2e-skipped:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.run_e2e == true) }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: E2E skipped
-        run: echo "Playwright e2e job skipped. Trigger workflow_dispatch with run_e2e=true to run it."
+      - name: Keep the evidence of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: tests/e2e/test-results
+          if-no-files-found: warn

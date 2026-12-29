@@ -62,3 +62,26 @@ test("apiFetchJson adds Authorization header for logged-in browser sessions", as
     global.window = originalWindow;
   }
 });
+
+test("an error carries the API's request id even when the browser hides the header", async () => {
+  const originalFetch = global.fetch;
+  const originalWindow = global.window;
+  process.env.NEXT_PUBLIC_API_BASE_URL = "https://api.example.test";
+  global.window = { location: { hostname: "app.earnsigma.com", protocol: "https:" } };
+
+  try {
+    const { apiFetchJson } = await import(await buildApiClientModule(`request-id-${Date.now()}`));
+    for (const body of [{ request_id: "req_1", message: "No" }, { error: { code: "X", message: "No", request_id: "req_1" } }]) {
+      global.fetch = async () => ({
+        status: 500,
+        ok: false,
+        headers: { get: (name) => (name.toLowerCase() === "content-type" ? "application/json" : null) },
+        text: async () => JSON.stringify(body),
+      });
+      await assert.rejects(apiFetchJson("billing.checkout", "/v1/billing/x", { method: "POST" }), (error) => error.requestId === "req_1");
+    }
+  } finally {
+    global.fetch = originalFetch;
+    global.window = originalWindow;
+  }
+});

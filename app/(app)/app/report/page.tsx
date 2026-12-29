@@ -389,7 +389,7 @@ export default function ReportsPage() {
                       className="grid grid-cols-[minmax(14rem,1.7fr)_10rem_9rem_minmax(15rem,1fr)] items-center border-t border-brand-border bg-brand-panel px-4 py-3 transition hover:bg-brand-panel-muted/70"
                     >
                       <div className="group min-w-[12rem] pr-4">
-                        {editingReportId === row.reportId ? (
+                        {row.reportId && editingReportId === row.reportId ? (
                           <input
                             autoFocus
                             type="text"
@@ -398,9 +398,9 @@ export default function ReportsPage() {
                             placeholder={row.title}
                             className="w-full rounded border border-brand-accent-blue bg-brand-bg-elevated px-2 py-1 text-sm font-semibold text-brand-text-primary outline-none focus:ring-1 focus:ring-brand-accent-blue"
                             onChange={(e) => setEditingName(e.target.value)}
-                            onBlur={() => { void handleSaveName(row.reportId ?? ""); }}
+                            onBlur={() => { void handleSaveName(row.reportId!); }}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") { void handleSaveName(row.reportId ?? ""); }
+                              if (e.key === "Enter") { void handleSaveName(row.reportId!); }
                               if (e.key === "Escape") { setEditingReportId(null); }
                             }}
                           />

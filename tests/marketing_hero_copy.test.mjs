@@ -64,8 +64,9 @@ test("homepage sample output and early diagnostics align with the sample-report 
   assert.equal(homeSource.includes("<SampleReportTabs />"), true);
   assert.equal(sampleTabsSource.includes('data-testid="marketing-sample-report-tabs"'), true);
   assert.equal(sampleTabsSource.includes("SAMPLE OUTPUT"), true);
-  assert.equal(sampleTabsSource.includes("Cancellations from $8 tier"), true);
-  assert.equal(sampleTabsSource.includes("Modelled upside: +18% monthly revenue"), true);
+  // Its figures come from the engine's report, not from the component.
+  assert.equal(sampleTabsSource.includes("sample-report/sample-report"), true);
+  assert.equal(sampleTabsSource.includes("Modelled upside"), false);
   assert.equal(homeSource.includes("<MarketingDataRevealsSection />"), false);
   assert.equal(homeSource.includes("<MarketingSupportedTodaySection />"), true);
   assert.equal(sectionsSource.includes("EXAMPLE DIAGNOSTICS"), true);

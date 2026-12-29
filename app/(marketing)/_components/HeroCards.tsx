@@ -2,27 +2,26 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Logo } from '@earnsigma/ui'
+import { SAMPLE_REPORT } from '@/src/lib/sample-report/sample-report'
 
 // Badge colors mapped to brand CSS variables
 const INSIGHTS = [
   {
     label: 'Platform Exposure',
-    value: '71%',
-    suffix: 'Patreon',
+    value: `${SAMPLE_REPORT.platforms[0].percent}%`,
+    suffix: SAMPLE_REPORT.platforms[0].name,
     badge: {
-      text: 'Risk',
+      text: 'Low risk',
       bg: 'rgba(59,130,246,0.14)',
       border: 'rgba(59,130,246,0.28)',
       color: 'var(--es-color-accent-blue)',       // #3B82F6
     },
   },
-  // Illustrative values, but only for metrics the product actually computes
-  // (audit 2026-08: the previous "Churn Window" and "Pricing Signal" cards had
-  // no computed counterpart anywhere in the backend).
+  // From the sample report. tests/sample_report.test.mjs checks each figure is in it.
   {
-    label: 'Stability Index',
-    value: '74',
-    suffix: 'of 100',
+    label: 'Patreon members lost a month',
+    value: '8.6%',
+    suffix: 'typical is 5-10%',
     badge: {
       text: 'Watch',
       bg: 'rgba(245,158,11,0.13)',
@@ -31,9 +30,9 @@ const INSIGHTS = [
     },
   },
   {
-    label: 'Tier Signal',
-    value: 'Entry-heavy',
-    suffix: 'upgrade room',
+    label: 'Declined payments',
+    value: '41',
+    suffix: 'patrons',
     badge: {
       text: 'Opportunity',
       bg: 'rgba(47,217,197,0.13)',
@@ -41,10 +40,10 @@ const INSIGHTS = [
       color: 'var(--es-color-accent-teal)',        // #2FD9C5
     },
   },
-] as const
+]
 
 const ARC_LEN = 252
-const TARGET_SCORE = 74
+const TARGET_SCORE = SAMPLE_REPORT.health.score
 
 export function HeroCards() {
   const [score, setScore]           = useState(0)
@@ -128,7 +127,7 @@ export function HeroCards() {
                 priority
               />
               <span className="text-[11px]" style={{ color: 'var(--es-color-text-muted)' }}>
-                Creator Report · May 2026
+                Sample report · {SAMPLE_REPORT.periodLabel}
               </span>
             </div>
 
@@ -138,7 +137,7 @@ export function HeroCards() {
                 className="text-[10px] font-semibold mb-3"
                 style={{ color: 'var(--es-color-text-muted)', letterSpacing: '0.13em', textTransform: 'uppercase' }}
               >
-                EarnScore
+                Business Health
               </p>
               <div className="relative inline-block">
                 <svg viewBox="0 0 200 115" width="200" height="115" aria-hidden="true">
@@ -185,7 +184,7 @@ export function HeroCards() {
                     border: '1px solid rgba(52,211,153,0.30)',
                   }}
                 >
-                  Strong
+                  {SAMPLE_REPORT.health.bandLabel}
                 </span>
               </div>
             </div>
@@ -240,7 +239,7 @@ export function HeroCards() {
                 Next best action
               </p>
               <p className="text-xs leading-relaxed" style={{ color: 'var(--es-color-text-secondary)' }}>
-                Test a clearer mid-tier offer before buying more audience.
+                Email the 41 patrons whose payment was declined.
               </p>
             </div>
           </div>

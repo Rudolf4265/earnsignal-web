@@ -76,7 +76,7 @@ const discoverInsights: DiscoverInsight[] = [
   {
     title: "Where Your Subscribers Are Leaving",
     description: "Identify which tiers drive cancellations and when subscriber churn accelerates.",
-    signal: "42% churn in your $8 tier",
+    signal: "26 of 41 declined payments are in one tier",
     indicator: "Churn Pattern",
     bars: [92, 70, 46, 34, 28, 20],
     icon: "churn",
@@ -94,7 +94,7 @@ const discoverInsights: DiscoverInsight[] = [
   {
     title: "Where Your Revenue Is Heading",
     description: "See a 3-month projection of your revenue with base, downside, and upside paths built from your own trend.",
-    signal: "3-month outlook: modest upside on current trend",
+    signal: "Next three months at today's pace: $8,344 a month",
     indicator: "Projected Outlook",
     bars: [20, 24, 29, 36, 56, 76],
     icon: "supporters",
@@ -103,7 +103,7 @@ const discoverInsights: DiscoverInsight[] = [
   {
     title: "Which Tiers Hold Their Members",
     description: "See which tiers keep members and which are shedding them, with per-tier decline ratios and revenue mix.",
-    signal: "Entry tier declining at 2× the rate of premium tiers",
+    signal: "Supporter tier: 11% of payments declined. Inner Circle: none",
     indicator: "Tier Health",
     bars: [24, 28, 34, 45, 56, 72],
     icon: "migration",
@@ -112,7 +112,7 @@ const discoverInsights: DiscoverInsight[] = [
   {
     title: "Income Stability",
     description: "Understand how predictable your income is over time, and where volatility is highest.",
-    signal: "74/100 with moderate week-to-week variance",
+    signal: "Business Health: 70/100, strongest on recurring income",
     indicator: "Stability",
     bars: [42, 48, 56, 66, 74, 78],
     icon: "stability",
@@ -121,7 +121,7 @@ const discoverInsights: DiscoverInsight[] = [
   {
     title: "Platform Risk",
     description: "See how exposed your income is to a single platform, and what that means for your business.",
-    signal: "71% of revenue is currently tied to Patreon",
+    signal: "62% of subscription income comes from Patreon",
     indicator: "Platform Risk",
     bars: [78, 72, 67, 55, 40, 28],
     icon: "platform",

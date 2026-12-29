@@ -297,10 +297,10 @@ export default function MarketingHomePage() {
             <div>
               <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-extrabold text-brand-accent-teal mb-4" style={{ background: 'linear-gradient(135deg,rgba(37,99,235,.3),rgba(52,211,153,.2))', borderColor: 'rgba(52,211,153,0.28)' }}>3</div>
               <h3 className="text-base font-bold text-white mb-2 tracking-tight">Get your business diagnosis</h3>
-              <p className="text-sm text-brand-text-secondary leading-relaxed mb-4">One combined report covering income health, churn, platform concentration, subscriber momentum, and three specific next actions — generated from your data alone.</p>
+              <p className="text-sm text-brand-text-secondary leading-relaxed mb-4">One combined report covering income health, churn, platform concentration, subscriber momentum, and specific next actions — generated from your data alone.</p>
               <div className="rounded-xl border p-3.5" style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.1)' }}>
                 <p className="text-[9px] font-bold uppercase tracking-[1px] text-brand-text-muted mb-1.5">What you get</p>
-                <p className="text-[12.5px] text-brand-accent-teal font-semibold leading-relaxed">Income Stability Score: 74/100<br />Biggest Opportunity identified<br />Next 3 Actions &middot; PDF download</p>
+                <p className="text-[12.5px] text-brand-accent-teal font-semibold leading-relaxed">Business Health score<br />Key findings and next actions<br />PDF download</p>
               </div>
             </div>
           </div>

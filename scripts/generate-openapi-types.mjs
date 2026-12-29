@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 
@@ -12,6 +12,33 @@ const checkOnly = process.argv.includes("--check");
 function resolveSpecUrl() {
   const explicit = process.env.OPENAPI_SCHEMA_URL?.trim();
   return explicit && explicit.length > 0 ? explicit : null;
+}
+
+// This repository is public and the backend is not, so the backend's own notes
+// about its routes stay out of the generated file. Only the shapes are needed.
+function withoutDescriptions(value) {
+  if (Array.isArray(value)) {
+    return value.map(withoutDescriptions);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key, item]) => !(key === "description" && typeof item === "string"))
+        .map(([key, item]) => [key, withoutDescriptions(item)]),
+    );
+  }
+  return value;
+}
+
+async function readSpec(source) {
+  if (/^https?:\/\//.test(source)) {
+    const response = await fetch(source);
+    if (!response.ok) {
+      throw new Error(`[api:generate] ${source} answered ${response.status}`);
+    }
+    return response.json();
+  }
+  return JSON.parse(readFileSync(source, "utf8"));
 }
 
 function generateTo(targetPath, specUrl) {
@@ -38,8 +65,8 @@ function generateTo(targetPath, specUrl) {
   }
 }
 
-const specUrl = resolveSpecUrl();
-if (!specUrl) {
+const specSource = resolveSpecUrl();
+if (!specSource) {
   if (checkOnly) {
     console.log("[api:generate:check] skipped: OPENAPI_SCHEMA_URL is not set.");
     process.exit(0);
@@ -49,14 +76,17 @@ if (!specUrl) {
   process.exit(1);
 }
 
+const tmpRoot = mkdtempSync(resolve(tmpdir(), "earnsignal-openapi-"));
+const tmpOut = resolve(tmpRoot, "schema.ts");
+const specUrl = resolve(tmpRoot, "openapi.json");
+writeFileSync(specUrl, JSON.stringify(withoutDescriptions(await readSpec(specSource))));
+
 if (!checkOnly) {
   generateTo(outputPath, specUrl);
+  rmSync(tmpRoot, { recursive: true, force: true });
   console.log(`[api:generate] wrote ${outputPath}`);
   process.exit(0);
 }
-
-const tmpRoot = mkdtempSync(resolve(tmpdir(), "earnsignal-openapi-"));
-const tmpOut = resolve(tmpRoot, "schema.ts");
 
 try {
   generateTo(tmpOut, specUrl);

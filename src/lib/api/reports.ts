@@ -3,6 +3,7 @@ import { normalizeReportDetail, type ReportDetail } from "../report/normalize-re
 import { normalizeReportsListResponse, type ReportListItem, type ReportListResult } from "../report/list-model";
 import { normalizeReportId } from "../report/id";
 import type { ReportDetailResponseSchema } from "./generated";
+import type { components } from "./generated/schema";
 
 export type { ReportDetail, ReportListItem, ReportListResult };
 const REPORT_LIST_TTL_MS = 5_000;
@@ -79,11 +80,11 @@ export async function fetchReportDetail(reportId: string): Promise<ReportDetail>
   return normalizeReportDetail(canonicalReportId, data as Record<string, unknown>);
 }
 
-// These names are WorkspaceRunReportRequest's in creator_optimizer. The API ignores
-// fields it does not know: until 2026-12-29 the window went out as `analysis_window`,
+// Typed by the API's own schema, because the API ignores fields it does not know:
+// until 2026-12-29 the window went out as `analysis_window`,
 // so a Report customer with over 3 months of data chose 3 months and was refused.
 function buildCreateReportRunBody(options?: CreateReportRunOptions): string | undefined {
-  const payload: Record<string, unknown> = {};
+  const payload: Partial<components["schemas"]["WorkspaceRunReportRequest"]> = {};
 
   if (options?.selectedPlatforms && options.selectedPlatforms.length > 0) {
     payload.selected_platforms = options.selectedPlatforms;

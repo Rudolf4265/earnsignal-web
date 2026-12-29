@@ -53,6 +53,7 @@ import { buildReportSourceRoleLine, rewriteReportSnapshotCoverageNote } from "@/
 import { buildReportFraming, formatIncludedSourceCountLabel, normalizePlatformsIncluded } from "@/src/lib/report/source-labeling";
 import { buildReportWowSummaryViewModel, type ReportWowSummaryViewModel } from "@/src/lib/report/wow-summary-view-model";
 import { buildRevenueExplanation, isDataCompletenessAction } from "@/src/lib/report/premium-narrative";
+import { TAX_WORKSHEET_ENABLED } from "@/src/lib/features";
 import { buildReportNarrativePageModel, platformDisplayName } from "@/src/lib/report/report-narrative";
 import { ReportAudienceGrowthSection } from "./_components/ReportAudienceGrowthSection";
 import { ReportStrengthsRisksSection } from "./_components/ReportStrengthsRisksSection";
@@ -2331,7 +2332,7 @@ export default function ReportPage() {
                 </DocumentSection>
 
                 {/* Only on a full report: a free preview carries no Business Health, and the worksheet is not on the free plan. */}
-                {businessHealth && state.report?.id ? (
+                {TAX_WORKSHEET_ENABLED && businessHealth && state.report?.id ? (
                   <DocumentSection
                     number={nextSectionNumber()}
                     title="Tax worksheet for your accountant"

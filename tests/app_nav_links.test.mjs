@@ -28,6 +28,22 @@ test("app navigation link IDs map to stable nav test IDs", async () => {
 
   assert.deepEqual(
     APP_NAV_LINKS.map((link) => getAppNavTestId(link.id)),
-    ["nav-dashboard", "nav-data", "nav-reports", "nav-tax", "nav-billing", "nav-settings"],
+    ["nav-dashboard", "nav-data", "nav-reports", "nav-billing", "nav-settings"],
   );
+});
+
+test("the tax worksheet is hidden from customers unless it is switched on", async () => {
+  const { TAX_WORKSHEET_ENABLED } = await import(pathToFileURL(path.resolve("src/lib/features.ts")).href);
+  const { readFile } = await import("node:fs/promises");
+  const [taxPage, reportPage, dashboard] = await Promise.all([
+    readFile("app/(app)/app/tax/page.tsx", "utf8"),
+    readFile("app/(app)/app/report/[id]/page.tsx", "utf8"),
+    readFile("app/(app)/app/_components/dashboard/DashboardKpiStrip.tsx", "utf8"),
+  ]);
+
+  assert.equal(TAX_WORKSHEET_ENABLED, false);
+  assert.match(taxPage, /if \(!TAX_WORKSHEET_ENABLED\) \{\s+notFound\(\);/);
+  assert.match(reportPage, /TAX_WORKSHEET_ENABLED && businessHealth/);
+  // The dashboard carried a blurred, invented tax figure.
+  assert.equal(/tax/i.test(dashboard), false);
 });

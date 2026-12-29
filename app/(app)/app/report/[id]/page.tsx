@@ -2330,6 +2330,29 @@ export default function ReportPage() {
                   </div>
                 </DocumentSection>
 
+                {/* Only on a full report: a free preview carries no Business Health, and the worksheet is not on the free plan. */}
+                {businessHealth && state.report?.id ? (
+                  <DocumentSection
+                    number={nextSectionNumber()}
+                    title="Tax worksheet for your accountant"
+                    subtitle="Estimated tax, for creators who pay tax in the United States."
+                    testId="report-tax-worksheet-link"
+                  >
+                    <div className="max-w-3xl space-y-4">
+                      <p className="text-sm leading-7 text-brand-text-secondary">
+                        A worksheet that starts from the income in this report and sets out self-employment tax line by line, for your
+                        accountant to review. It is an estimate for planning, not tax advice, and it does not say what you owe.
+                      </p>
+                      <Link
+                        href={`/app/tax?report_id=${encodeURIComponent(state.report.id)}`}
+                        className={buttonClassName({ variant: "secondary" })}
+                      >
+                        Open the tax worksheet
+                      </Link>
+                    </div>
+                  </DocumentSection>
+                ) : null}
+
                 <DocumentSection
                   number={nextSectionNumber()}
                   title="Methodology"

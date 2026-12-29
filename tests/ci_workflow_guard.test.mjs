@@ -72,3 +72,13 @@ test("every CI check runs: none is optional, tolerated or replaced by a job that
   // ripgrep is not guaranteed on hosted runners.
   assert.equal(/\brg -q\b/.test(source), false);
 });
+
+test("the browser install runs on a supported system, and npm does not take its options", async () => {
+  // ubuntu-latest moved to 26.04, where the install fails. Without "--", npm keeps --with-deps for itself.
+  for (const name of ["ci.yml", "e2e-truth-gate.yml"]) {
+    const source = await readFile(path.join(workflowsDir, name), "utf8");
+    assert.match(source.slice(name === "ci.yml" ? source.indexOf("\n  e2e:") : 0), /runs-on: ubuntu-24\.04/, name);
+    assert.match(source, /exec -- playwright install --with-deps chromium/, name);
+    assert.equal(/\bexec (?!-- )/.test(source), false, name);
+  }
+});

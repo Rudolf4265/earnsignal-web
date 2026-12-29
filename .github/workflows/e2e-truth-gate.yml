@@ -16,7 +16,8 @@ jobs:
   # A gate that did not run must never read as a pass: without its secrets this
   # job fails at the validation step and names what is missing.
   truth-gate:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is now 26.04, which this Playwright version does not support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       CI: "1"
@@ -59,7 +60,7 @@ jobs:
         run: npm --prefix tests/e2e ci
 
       - name: Install Playwright browser
-        run: npm --prefix tests/e2e exec playwright install --with-deps chromium
+        run: npm --prefix tests/e2e exec -- playwright install --with-deps chromium
 
       - name: Run truth gate
         run: npm run test:e2e:truth

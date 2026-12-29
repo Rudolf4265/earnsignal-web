@@ -173,7 +173,8 @@ jobs:
   # job stood in for it.
   e2e:
     name: e2e (${{ matrix.shard }} of 4)
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is now 26.04, which this Playwright version does not support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -291,7 +292,7 @@ jobs:
         run: npm --prefix tests/e2e ci
 
       - name: Install Playwright browser
-        run: npm --prefix tests/e2e exec playwright install --with-deps chromium
+        run: npm --prefix tests/e2e exec -- playwright install --with-deps chromium
 
       - name: Build app
         run: npm run build

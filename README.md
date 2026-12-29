@@ -84,7 +84,7 @@ Optional local e2e sequence:
 
 ```bash
 npm --prefix tests/e2e ci
-npm --prefix tests/e2e exec playwright install --with-deps
+npm --prefix tests/e2e exec -- playwright install --with-deps
 npm run test:e2e
 ```
 
@@ -309,7 +309,7 @@ Required env and fixture contract are documented in:
 ```bash
 npm ci
 npm --prefix tests/e2e ci
-npm --prefix tests/e2e exec playwright install --with-deps
+npm --prefix tests/e2e exec -- playwright install --with-deps
 npm run build
 npm run start -- --port 3000 &
 npm run test:e2e

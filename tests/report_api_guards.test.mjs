@@ -138,7 +138,7 @@ test("createReportRun uses only the staged workspace run path and returns a cano
   }
 });
 
-test("createReportRun submits explicit analysis-window payloads for latest 3-month runs", async () => {
+test("createReportRun sends the window and the currency statement under the names the API reads", async () => {
   const originalFetch = global.fetch;
   process.env.NEXT_PUBLIC_API_BASE_URL = "https://api.example.test";
   const requests = [];
@@ -157,11 +157,8 @@ test("createReportRun submits explicit analysis-window payloads for latest 3-mon
     const { createReportRun } = await loadReportsModule(Date.now() + 40);
     const result = await createReportRun({
       selectedPlatforms: ["patreon", "youtube"],
-      analysisWindow: {
-        mode: "latest_3_months",
-        startMonth: "2026-01",
-        endMonth: "2026-03",
-      },
+      analysisMonths: 3,
+      confirmedCurrency: "USD",
     });
 
     assert.equal(result.reportId, "rep_run_window_123");
@@ -171,17 +168,32 @@ test("createReportRun submits explicit analysis-window payloads for latest 3-mon
         method: "POST",
         body: JSON.stringify({
           selected_platforms: ["patreon", "youtube"],
-          analysis_window: {
-            mode: "latest_3_months",
-            window_start: "2026-01",
-            window_end: "2026-03",
-          },
-          analysis_window_mode: "latest_3_months",
-          window_start: "2026-01",
-          window_end: "2026-03",
+          analysis_months: 3,
+          confirmed_currency: "USD",
         }),
       },
     ]);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test("a run refused over an unstated currency names the files to ask about", async () => {
+  const originalFetch = global.fetch;
+  process.env.NEXT_PUBLIC_API_BASE_URL = "https://api.example.test";
+  global.fetch = async () => ({
+    ok: false,
+    status: 409,
+    headers: { get: (key) => (key === "content-type" ? "application/json" : null) },
+    text: async () =>
+      JSON.stringify({ error: { code: "CURRENCY_CONFIRMATION_REQUIRED", message: "Confirm.", details: { sources: ["substack"] } } }),
+  });
+
+  try {
+    const { createReportRun, currencyConfirmationSources } = await loadReportsModule(Date.now() + 41);
+    const error = await createReportRun().then(() => null, (reason) => reason);
+    assert.deepEqual(currencyConfirmationSources(error), ["substack"]);
+    assert.equal(currencyConfirmationSources(new Error("other")), null);
   } finally {
     global.fetch = originalFetch;
   }

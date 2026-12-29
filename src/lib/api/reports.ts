@@ -14,17 +14,13 @@ export type CreateReportRunResponse = {
   reportId: string;
 };
 
-export type CreateReportRunAnalysisWindow =
-  | {
-      mode: "full_history";
-      startMonth?: null;
-      endMonth?: null;
-    }
-  | {
-      mode: "latest_3_months";
-      startMonth: string;
-      endMonth: string;
-    };
+export type CreateReportRunOptions = {
+  selectedPlatforms?: string[];
+  /** The trailing months to analyse. Left out, the run covers everything uploaded, which only Pro allows past 3 months. */
+  analysisMonths?: number;
+  /** The creator's own statement that files naming no currency are in US dollars. Never sent unasked. */
+  confirmedCurrency?: "USD";
+};
 
 export type ReportRunStatus = {
   reportId: string;
@@ -83,40 +79,44 @@ export async function fetchReportDetail(reportId: string): Promise<ReportDetail>
   return normalizeReportDetail(canonicalReportId, data as Record<string, unknown>);
 }
 
-function buildCreateReportRunBody(options?: {
-  selectedPlatforms?: string[];
-  analysisWindow?: CreateReportRunAnalysisWindow;
-}): string | undefined {
+// These names are WorkspaceRunReportRequest's in creator_optimizer. The API ignores
+// fields it does not know: until 2026-12-29 the window went out as `analysis_window`,
+// so a Report customer with over 3 months of data chose 3 months and was refused.
+function buildCreateReportRunBody(options?: CreateReportRunOptions): string | undefined {
   const payload: Record<string, unknown> = {};
 
   if (options?.selectedPlatforms && options.selectedPlatforms.length > 0) {
     payload.selected_platforms = options.selectedPlatforms;
   }
 
-  if (options?.analysisWindow) {
-    payload.analysis_window = {
-      mode: options.analysisWindow.mode,
-      window_start: options.analysisWindow.startMonth ?? null,
-      window_end: options.analysisWindow.endMonth ?? null,
-    };
-    payload.analysis_window_mode = options.analysisWindow.mode;
+  if (options?.analysisMonths) {
+    payload.analysis_months = options.analysisMonths;
+  }
 
-    if (options.analysisWindow.startMonth) {
-      payload.window_start = options.analysisWindow.startMonth;
-    }
-
-    if (options.analysisWindow.endMonth) {
-      payload.window_end = options.analysisWindow.endMonth;
-    }
+  if (options?.confirmedCurrency) {
+    payload.confirmed_currency = options.confirmedCurrency;
   }
 
   return Object.keys(payload).length > 0 ? JSON.stringify(payload) : undefined;
 }
 
-export async function createReportRun(options?: {
-  selectedPlatforms?: string[];
-  analysisWindow?: CreateReportRunAnalysisWindow;
-}): Promise<CreateReportRunResponse> {
+/** The sources the API asks about when a run is refused because their files state no currency, else null. */
+export function currencyConfirmationSources(error: unknown): string[] | null {
+  if (!(error instanceof ApiError) || error.code !== "CURRENCY_CONFIRMATION_REQUIRED") {
+    return null;
+  }
+  // The client keeps either the error's own details or the whole error object around them.
+  const details = error.details as { sources?: unknown; details?: { sources?: unknown } } | null | undefined;
+  const sources = details?.sources ?? details?.details?.sources;
+  return Array.isArray(sources) ? sources.filter((source): source is string => typeof source === "string") : [];
+}
+
+/** The uploads span more months than the plan covers and no window was chosen. */
+export function isWindowSelectionRequired(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "REPORT_SELECTION_REQUIRED";
+}
+
+export async function createReportRun(options?: CreateReportRunOptions): Promise<CreateReportRunResponse> {
   const body = buildCreateReportRunBody(options);
 
   const data = await apiFetchJson<Record<string, unknown>>("reports.run", "/v1/reports/run", {

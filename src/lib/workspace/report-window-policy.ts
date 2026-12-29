@@ -1,6 +1,9 @@
 import type { ReportModeAllowed } from "../entitlements/model";
 import { fromMonthIndex, normalizeCoverageMonths, toMonthIndex } from "./coverage-months";
 
+/** The months one Report covers. The API refuses more (SNAPSHOT_MAX_MONTHS in creator_optimizer). */
+export const SNAPSHOT_REPORT_MONTHS = 3;
+
 export type AnalysisWindowMode = "full_history" | "latest_3_months";
 
 export type AnalysisWindowOption = {

@@ -7,15 +7,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WelcomeModal } from "../WelcomeModal";
 import { fetchOnboardingProfile } from "@/src/lib/api/profile";
 import UploadStepper from "./upload-stepper";
+import CurrencyConfirmDialog from "./currency-confirm-dialog";
 import ReportWindowChooserDialog from "./report-window-chooser-dialog";
 import { SkeletonBlock } from "../../../_components/ui/skeleton";
 import { buttonClassName } from "@/src/components/ui/button";
 import { StatusPill } from "@/src/components/ui/status-pill";
-import { createReportRun, getReportErrorMessage, type CreateReportRunAnalysisWindow } from "@/src/lib/api/reports";
+import {
+  createReportRun,
+  currencyConfirmationSources,
+  getReportErrorMessage,
+  isWindowSelectionRequired,
+  type CreateReportRunOptions,
+} from "@/src/lib/api/reports";
 import { clearWorkspaceData, fetchWorkspaceDataSources, removeWorkspaceSource, type WorkspaceAdditionalIncomeSource, type WorkspaceDataSourcesResponse } from "@/src/lib/api/workspace";
 import { getSourceManifest, type UploadPlatform } from "@/src/lib/api/upload";
 import { buildWorkspaceReportState } from "@/src/lib/workspace/report-run-state";
-import { resolveWorkspaceReportWindowPolicy } from "@/src/lib/workspace/report-window-policy";
+import { SNAPSHOT_REPORT_MONTHS, resolveWorkspaceReportWindowPolicy } from "@/src/lib/workspace/report-window-policy";
 import {
   buildSourceListItems,
   getPrimarySourceStatusLabel,
@@ -820,6 +827,8 @@ export default function DataUploadPage() {
   const [runReportPending, setRunReportPending] = useState(false);
   const [runReportError, setRunReportError] = useState<string | null>(null);
   const [analysisWindowDialogOpen, setAnalysisWindowDialogOpen] = useState(false);
+  // The run waiting for the creator to say its amounts are in US dollars.
+  const [currencyQuestion, setCurrencyQuestion] = useState<{ sources: string[]; analysisMonths?: number } | null>(null);
   const [clearDataPending, setClearDataPending] = useState(false);
   const [clearDataConfirming, setClearDataConfirming] = useState(false);
   const [clearDataError, setClearDataError] = useState<string | null>(null);
@@ -887,7 +896,7 @@ export default function DataUploadPage() {
     setRunReportError(null);
   }, []);
 
-  const submitReportRun = useCallback(async (analysisWindow?: CreateReportRunAnalysisWindow | null) => {
+  const submitReportRun = useCallback(async (options: Pick<CreateReportRunOptions, "analysisMonths" | "confirmedCurrency"> = {}) => {
     if (runReportPending || workspaceReportState.isLoading || !workspaceReportState.canRunReport || reportAccessBlocked) {
       return;
     }
@@ -897,12 +906,22 @@ export default function DataUploadPage() {
 
     try {
       const selectedPlatforms = workspaceReportState.includedSources.map((source) => source.platform);
-      const result = await createReportRun({ selectedPlatforms, analysisWindow: analysisWindow ?? undefined });
+      const result = await createReportRun({ selectedPlatforms, ...options });
       handleReportCreated(result.reportId);
       setAnalysisWindowDialogOpen(false);
+      setCurrencyQuestion(null);
       router.push(`/app/report/${result.reportId}`);
     } catch (error) {
-      setRunReportError(getReportErrorMessage(error));
+      const unstated = currencyConfirmationSources(error);
+      if (unstated) {
+        setAnalysisWindowDialogOpen(false);
+        setCurrencyQuestion({ sources: unstated, analysisMonths: options.analysisMonths });
+      } else if (isWindowSelectionRequired(error)) {
+        setCurrencyQuestion(null);
+        setAnalysisWindowDialogOpen(true);
+      } else {
+        setRunReportError(getReportErrorMessage(error));
+      }
     } finally {
       setRunReportPending(false);
     }
@@ -919,14 +938,8 @@ export default function DataUploadPage() {
       return;
     }
 
-    if (reportWindowPolicy.directRunMode === "full_history") {
-      await submitReportRun({ mode: "full_history", startMonth: null, endMonth: null });
-      return;
-    }
-
     await submitReportRun();
   }, [
-    reportWindowPolicy.directRunMode,
     reportWindowPolicy.requiresWindowChooser,
     runReportPending,
     submitReportRun,
@@ -1327,17 +1340,19 @@ export default function DataUploadPage() {
             setAnalysisWindowDialogOpen(false);
           }
         }}
-        onRunLatestWindow={() =>
-          void submitReportRun(
-            reportWindowPolicy.latestSnapshotWindow
-              ? {
-                  mode: "latest_3_months",
-                  startMonth: reportWindowPolicy.latestSnapshotWindow.startMonth,
-                  endMonth: reportWindowPolicy.latestSnapshotWindow.endMonth,
-                }
-              : null,
-          )
-        }
+        onRunLatestWindow={() => void submitReportRun({ analysisMonths: SNAPSHOT_REPORT_MONTHS })}
+      />
+
+      <CurrencyConfirmDialog
+        sources={currencyQuestion?.sources ?? null}
+        busy={runReportPending}
+        error={runReportError}
+        onClose={() => {
+          if (!runReportPending) {
+            setCurrencyQuestion(null);
+          }
+        }}
+        onConfirm={() => void submitReportRun({ analysisMonths: currencyQuestion?.analysisMonths, confirmedCurrency: "USD" })}
       />
 
       <HelpSection sourceManifestError={sourceManifestError} />

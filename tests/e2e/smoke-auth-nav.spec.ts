@@ -36,15 +36,15 @@ test.describe("Auth + Nav + Gate smoke", () => {
     await expect(page).toHaveURL("/app/report/abc");
   });
 
-  test("authenticated entitled user lands on dashboard without redirect loop", async ({ page }) => {
+  test("authenticated entitled user lands on the workspace without redirect loop", async ({ page }) => {
     await stubAuthenticatedSession(page);
     await stubUnhandledApiRoutes(page);
     await stubEntitlements(page, "entitled");
 
     await page.goto("/app");
 
+    await expect(page).toHaveURL("/app/data");
     await expect(page.getByTestId("nav-dashboard")).toBeVisible();
-    await expect(page).toHaveURL("/app");
     await assertNoGateLoading(page);
   });
 
@@ -71,18 +71,9 @@ test.describe("Auth + Nav + Gate smoke", () => {
     await expect(page.getByTestId("nav-reports")).toHaveAttribute("aria-current", "page");
   });
 
-  test("gate states: unentitled + session expired", async ({ page }) => {
+  test("gate state: session expired", async ({ page }) => {
     await stubAuthenticatedSession(page);
     await stubUnhandledApiRoutes(page);
-    await stubEntitlements(page, "unentitled");
-
-    await page.goto("/app/report");
-
-    const redirectedToBilling = /\/app\/billing/.test(page.url());
-    const notEntitledVisible = await page.getByTestId("gate-not-entitled").isVisible().catch(() => false);
-    expect(redirectedToBilling || notEntitledVisible).toBeTruthy();
-
-    await page.unroute("**/v1/entitlements");
     await stubEntitlementsSessionExpired(page);
     await page.goto("/app");
 
@@ -110,6 +101,7 @@ test.describe("Auth + Nav + Gate smoke", () => {
 
     await page.goto("/app/report");
     await expect(page.getByTestId("gate-entitlements-error")).toBeVisible();
-    await expect(page).not.toHaveURL(/\/app\/report$/);
+    await expect(page.getByTestId("report-list")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Reports", exact: true })).toHaveCount(0);
   });
 });

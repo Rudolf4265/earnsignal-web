@@ -1,9 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { stubAuthenticatedSession, stubEntitlements, stubUnhandledApiRoutes } from "./test-helpers";
 
-const FALLBACK_TITLE = "No primary constraint identified yet";
-const FALLBACK_BODY =
-  "Growth signals are present, but not yet specific enough to identify one clear primary constraint.";
 const REPORT_DETAIL_DIAGNOSIS_FALLBACK = "Typed diagnosis is unavailable for this report artifact.";
 const DIAGNOSIS_TEXT = "Revenue concentration risk is the primary growth constraint.";
 const DASHBOARD_WHAT_CHANGED_TEXT = "Monthly revenue grew, but platform concentration increased.";
@@ -203,48 +200,28 @@ test.describe("Dashboard diagnosis regression", () => {
     await stubEntitlements(page, "entitled");
   });
 
-  test("renders canonical diagnosis on the dashboard when latest report detail includes it", async ({ page }) => {
-    const reportId = "rep_dashboard_diagnosis_present";
-    await stubDashboardLatestReport(
-      page,
-      buildReportDetailPayload({
-        reportId,
-        diagnosis: buildCanonicalDiagnosis(),
-        whatChanged: buildCanonicalWhatChanged(),
-      }),
-    );
+  // The dashboard no longer has a diagnosis section. Whether the report carries one or not, the creator sees the
+  // report's own summary and figures.
+  for (const [name, extra] of [
+    ["with a diagnosis", { diagnosis: buildCanonicalDiagnosis(), whatChanged: buildCanonicalWhatChanged() }],
+    ["without one", {}],
+  ] as const) {
+    test(`dashboard shows the latest report's summary and figures ${name}`, async ({ page }) => {
+      const reportId = "rep_dashboard_diagnosis";
+      await stubDashboardLatestReport(page, buildReportDetailPayload({ reportId, netRevenue: 1550, subscribers: 240, ...extra }));
 
-    await page.goto("/app");
+      await page.goto("/app/dashboard");
 
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByTestId("dashboard-diagnosis-section")).toBeVisible();
-    await expect(page.getByText("Biggest constraint")).toBeVisible();
-    await expect(page.getByTestId("dashboard-diagnosis-summary")).toHaveText(DIAGNOSIS_TEXT);
-    await expect(page.getByTestId("dashboard-diagnosis-context")).toContainText(DASHBOARD_WHAT_CHANGED_TEXT);
-    await expect(page.getByText(FALLBACK_TITLE)).toHaveCount(0);
-    await expect(page.getByText(FALLBACK_BODY)).toHaveCount(0);
-  });
+      await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("$1,550");
+      await expect(page.getByTestId("dashboard-kpi-subscribers")).toContainText("240");
+      await expect(page.getByTestId("dashboard-whats-happening")).toContainText(
+        "Revenue grew this month, but concentration risk remains elevated.",
+      );
+      await expect(page.getByText("Data refresh failed")).toHaveCount(0);
+    });
+  }
 
-  test("renders fallback diagnosis copy without breaking revenue snapshot when canonical diagnosis is missing", async ({ page }) => {
-    const reportId = "rep_dashboard_diagnosis_absent";
-    await stubDashboardLatestReport(
-      page,
-      buildReportDetailPayload({
-        reportId,
-        netRevenue: 1550,
-        subscribers: 240,
-      }),
-    );
-
-    await page.goto("/app");
-
-    await expect(page.getByRole("heading", { name: "Key metrics" })).toBeVisible();
-    await expect(page.getByTestId("revenue-snapshot-card-revenue")).toContainText("$1,550");
-    await expect(page.getByText(FALLBACK_TITLE)).toBeVisible();
-    await expect(page.getByTestId("dashboard-diagnosis-unavailable")).toHaveText(FALLBACK_BODY);
-  });
-
-  test("renders diagnosis and what-changed consistently on report detail for canonical artifact data", async ({ page }) => {
+  test("an older report without a narrative opens with its own figures", async ({ page }) => {
     const reportId = "rep_report_detail_diagnosis";
     const artifactJsonUrl = "https://artifacts.test/rep_report_detail_diagnosis.json";
     const diagnosis = buildCanonicalDiagnosis();
@@ -281,9 +258,12 @@ test.describe("Dashboard diagnosis regression", () => {
 
     await page.goto(`/app/report/${reportId}`);
 
-    await expect(page.getByTestId("report-diagnosis-section")).toContainText(DIAGNOSIS_TEXT);
-    await expect(page.getByTestId("report-what-changed-section")).toContainText(REPORT_WHAT_CHANGED_TEXT);
+    // The report page has no diagnosis section either. A report made before the engine wrote its own narrative still
+    // opens, with its own figures.
+    await expect(page.getByTestId("report-key-findings")).toContainText("$1,550");
+    await expect(page.getByTestId("report-key-findings")).toContainText("240 paid subscribers");
+    // Its growth was not measured, so it claims no trend.
+    await expect(page.getByTestId("report-key-findings")).not.toContainText("Revenue trend is");
     await expect(page.getByText(REPORT_DETAIL_DIAGNOSIS_FALLBACK)).toHaveCount(0);
-    await expect(page.getByTestId("report-what-changed-unavailable")).toHaveCount(0);
   });
 });

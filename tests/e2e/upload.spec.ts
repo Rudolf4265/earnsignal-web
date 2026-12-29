@@ -1,18 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { createUploadResumeRecord, getUploadResumeStorageKey } from "@/src/lib/upload/resume";
-import { stubAuthenticatedSession, stubEntitlements, toApiBody, uploadFixtures } from "./test-helpers";
+import dataSources from "./fixtures/upload_wizard/data_sources.json";
+import {
+  chooseUploadFile,
+  stubAuthenticatedSession,
+  stubEntitlements,
+  stubSourceManifest,
+  toApiBody,
+  uploadFixtures,
+} from "./test-helpers";
 
 const uploadId = "upl_123";
 
 async function enterUploadFlow(page: import("@playwright/test").Page) {
   await page.goto("/app/data");
-  await page.getByRole("button", { name: "Patreon" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "sample.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from("email,revenue\na@example.com,123\n"),
-  });
+  await chooseUploadFile(page);
   await page.getByRole("button", { name: "Upload & Validate" }).click();
 }
 
@@ -20,27 +22,22 @@ test.describe("Upload deep flows", () => {
   test.beforeEach(async ({ page }) => {
     await stubAuthenticatedSession(page);
     await stubEntitlements(page, "entitled");
+    await stubSourceManifest(page);
   });
 
-  test("free or revoked entitlement blocks report-generation CTA and shows billing upgrade guidance", async ({ page }) => {
+  test("without a plan a file can still be validated, and a report needs an upgrade", async ({ page }) => {
     await page.unroute("**/v1/entitlements");
     await stubEntitlements(page, "unentitled");
 
     await page.goto("/app/data");
-    await page.getByRole("button", { name: "Patreon" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.locator('input[type="file"]').setInputFiles({
-      name: "sample.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("email,revenue\na@example.com,123\n"),
-    });
+    await chooseUploadFile(page);
 
     await expect(page.getByTestId("upload-entitlement-required")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Upload & Validate" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Upload & Validate" })).toBeEnabled();
     await expect(page.getByRole("link", { name: "Go to Billing" })).toBeVisible();
   });
 
-  test("upload CTA stays disabled while entitlement snapshot is unresolved to prevent premium-action flicker", async ({ page }) => {
+  test("upload waits for the plan check, then allows validation only", async ({ page }) => {
     await page.unroute("**/v1/entitlements");
     await page.route("**/v1/entitlements", async (route) => {
       await page.waitForTimeout(1_200);
@@ -66,21 +63,15 @@ test.describe("Upload deep flows", () => {
     });
 
     await page.goto("/app/data");
-    await page.getByRole("button", { name: "Patreon" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await page.locator('input[type="file"]').setInputFiles({
-      name: "sample.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("email,revenue\na@example.com,123\n"),
-    });
+    await chooseUploadFile(page);
 
     await expect(page.getByTestId("upload-entitlement-loading")).toBeVisible();
     await expect(page.getByRole("button", { name: "Checking access..." })).toBeDisabled();
     await expect(page.getByTestId("upload-entitlement-required")).toBeVisible({ timeout: 5_000 });
-    await expect(page.getByRole("button", { name: "Upload & Validate" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Upload & Validate" })).toBeEnabled();
   });
 
-  test("happy path: processing to report_ready", async ({ page }) => {
+  test("happy path: processing to added to the workspace", async ({ page }) => {
     let pollCount = 0;
 
     await page.route("**/v1/uploads/presign", async (route) => {
@@ -136,93 +127,53 @@ test.describe("Upload deep flows", () => {
     await enterUploadFlow(page);
 
     await expect(page.getByTestId("upload-terminal-success")).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId("upload-view-report")).toHaveAttribute("href", "/app/report/rep_123");
+    await expect(page.getByTestId("upload-terminal-success")).toContainText("Patreon added successfully");
   });
 
-  test("happy path: upload flow opens generated report detail page", async ({ page }) => {
-    let pollCount = 0;
-
-    await page.route("**/v1/uploads/presign", async (route) => {
-      await route.fulfill({
-        status: 200,
+  test("run report: the API's questions are asked, the answers are sent, and the report opens", async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    await page.route("**/v1/workspace/data-sources", async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(dataSources) });
+    });
+    // The refusals are the API's: first the period, then the currency the file does not name.
+    await page.route("**/v1/reports/run", async (route) => {
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      sent.push(body);
+      const refuse = (status: number, code: string, details: Record<string, unknown>) =>
+        route.fulfill({
+          status,
+          contentType: "application/json",
+          body: JSON.stringify({ error: { code, message: code, details, request_id: "req_run" } }),
+        });
+      if (!body.analysis_months) return refuse(403, "REPORT_SELECTION_REQUIRED", {});
+      if (!body.confirmed_currency) {
+        return refuse(409, "CURRENCY_CONFIRMATION_REQUIRED", { sources: ["patreon"] });
+      }
+      return route.fulfill({
+        status: 202,
         contentType: "application/json",
-        body: JSON.stringify({
-          upload_id: uploadId,
-          object_key: "uploads/upl_123.csv",
-          presigned_url: "https://storage.test/uploads/upl_123.csv",
-          callback_url: "/v1/uploads/callback",
-          callback_proof: "proof_upl_123",
-        }),
+        body: JSON.stringify({ report_id: "rep_123", status: "queued" }),
       });
     });
 
-    await page.route("https://storage.test/**", async (route) => {
-      await route.fulfill({ status: 200, body: "" });
-    });
+    await page.goto("/app/data");
+    await page.getByRole("button", { name: "Done with platforms →" }).click();
+    await page.getByRole("button", { name: "No, skip this step" }).click();
+    await page.getByRole("button", { name: "Continue →" }).click();
+    await page.getByTestId("staged-run-report").click();
+    await page.getByTestId("analysis-window-latest").click();
 
-    await page.route("**/v1/uploads/callback", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ upload_id: uploadId, status: "processing" }),
-      });
-    });
+    await expect(page.getByTestId("currency-confirm-dialog")).toContainText("Are these amounts in US dollars?");
+    await expect(page.getByTestId("currency-confirm-dialog")).toContainText("Patreon");
+    if (process.env.E2E_SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.E2E_SCREENSHOT_DIR}/currency.png` });
+    await page.getByTestId("currency-confirm-usd").click();
 
-    await page.route(`**/v1/uploads/${uploadId}/status`, async (route) => {
-      pollCount += 1;
-      const payload = pollCount === 1 ? toApiBody(uploadFixtures.processing) : toApiBody(uploadFixtures.reportReady);
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(payload),
-      });
-    });
-
-    await page.route("**/v1/reports/rep_123", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: "rep_123",
-          title: "Upload Generated Report",
-          status: "ready",
-          summary: "Revenue trend remains healthy.",
-          created_at: "2026-03-09T12:00:00Z",
-          artifact_json_url: "https://artifacts.test/rep_123.json",
-          artifact_url: "/v1/reports/rep_123/artifact",
-        }),
-      });
-    });
-
-    await page.route("https://artifacts.test/rep_123.json", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          report: {
-            report_id: "rep_123",
-            schema_version: "v1",
-            sections: {
-              executive_summary: { summary: "Revenue trend remains healthy." },
-              revenue_snapshot: { net_revenue: 215000, items: ["2026-02: 215,000"] },
-              stability: { stability_index: 87, items: ["Churn velocity is moderating."] },
-              prioritized_insights: { items: ["Retention quality improved in Q1 cohorts."] },
-              ranked_recommendations: { items: ["Increase lifecycle messaging for annual plans."] },
-              outlook: { summary: "Trend remains positive in base case." },
-            },
-          },
-        }),
-      });
-    });
-
-    await enterUploadFlow(page);
-
-    await expect(page.getByTestId("upload-terminal-success")).toBeVisible({ timeout: 20_000 });
-    await page.getByTestId("upload-view-report").click();
     await expect(page).toHaveURL("/app/report/rep_123");
-    await expect(page.getByTestId("report-content")).toBeVisible();
-    await expect(page.getByText("Upload Generated Report")).toBeVisible();
-    await expect(page.getByText("What to do next")).toBeVisible();
+    expect(sent.map((body) => [body.analysis_months ?? null, body.confirmed_currency ?? null])).toEqual([
+      [null, null],
+      [3, null],
+      [3, "USD"],
+    ]);
   });
 
   test("validation failure shows terminal error + retry", async ({ page }) => {
@@ -251,7 +202,7 @@ test.describe("Upload deep flows", () => {
     await expect(page.getByTestId("upload-retry")).toBeVisible();
   });
 
-  test("session expired mid-poll shows session gate", async ({ page }) => {
+  test("session expired mid-poll says so and asks for a new login", async ({ page }) => {
     let pollCount = 0;
 
     await page.route("**/v1/uploads/presign", async (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ upload_id: uploadId, presigned_url: "https://storage.test/upload.csv", callback_proof: "proof_upl_123" }) }));
@@ -278,7 +229,7 @@ test.describe("Upload deep flows", () => {
 
     await enterUploadFlow(page);
 
-    await expect(page.getByTestId("gate-session-expired")).toBeVisible();
+    await expect(page.getByText("Your session ended before we could finish the upload. Log in again and retry.")).toBeVisible();
   });
 
   test("resume flow picks up in-progress upload", async ({ page }) => {
@@ -293,7 +244,6 @@ test.describe("Upload deep flows", () => {
 
     await page.goto("/app/data");
 
-    await expect(page.getByTestId("upload-resume-banner")).toBeVisible();
     await expect(page.getByText("Processing upload")).toBeVisible();
   });
 
@@ -330,16 +280,15 @@ test.describe("Upload deep flows", () => {
 
     await page.goto("/app/data");
 
-    await expect(page.getByText("Choose platform")).toBeVisible();
+    await expect(page.getByTestId("upload-drop-zone")).toBeVisible();
     await expect(page.getByText("Processing upload")).toHaveCount(0);
     await expect(page.getByText("Checking previous upload")).toHaveCount(0);
-    await expect(page.getByText("Step 1 of 5")).toBeVisible();
     await expect
       .poll(async () => page.evaluate((storageKey) => window.localStorage.getItem(storageKey), getUploadResumeStorageKey()))
       .toBeNull();
   });
 
-  test("timeout terminal state shows retry controls", async ({ page }) => {
+  test("processing that timed out shows retry controls", async ({ page }) => {
     await page.route("**/v1/uploads/presign", async (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ upload_id: uploadId, presigned_url: "https://storage.test/upload.csv", callback_proof: "proof_upl_123" }) }));
     await page.route("https://storage.test/**", async (route) => route.fulfill({ status: 200, body: "" }));
     await page.route("**/v1/uploads/callback", async (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ upload_id: uploadId, status: "processing" }) }));
@@ -349,7 +298,7 @@ test.describe("Upload deep flows", () => {
         contentType: "application/json",
         body: JSON.stringify({
           upload_id: uploadId,
-          status: "timeout",
+          status: "failed",
           reason_code: "timeout",
           message: "Processing timed out",
           request_id: "req_timeout_001",

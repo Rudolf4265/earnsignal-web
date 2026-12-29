@@ -6,7 +6,7 @@ async function wait(ms: number) {
 }
 
 test.describe("Route-transition stability", () => {
-  test("dashboard keeps latest hydrated model across /app -> /app/data -> /app during background revalidation", async ({ page }) => {
+  test("dashboard keeps latest hydrated model across dashboard -> data -> dashboard during background revalidation", async ({ page }) => {
     await stubAuthenticatedSession(page);
     await stubUnhandledApiRoutes(page);
     await stubEntitlements(page, "entitled");
@@ -76,15 +76,15 @@ test.describe("Route-transition stability", () => {
       });
     });
 
-    await page.goto("/app");
-    await expect(page.getByText(summaryText)).toBeVisible();
+    await page.goto("/app/dashboard");
+    await expect(page.getByTestId("dashboard-whats-happening").getByText(summaryText)).toBeVisible();
 
     await page.getByTestId("nav-data").click();
     await expect(page).toHaveURL("/app/data");
 
     await page.getByTestId("nav-dashboard").click();
-    await expect(page).toHaveURL("/app");
-    await expect(page.getByText(summaryText)).toBeVisible({ timeout: 500 });
+    await expect(page).toHaveURL("/app/dashboard");
+    await expect(page.getByTestId("dashboard-whats-happening").getByText(summaryText)).toBeVisible({ timeout: 500 });
   });
 
   test("in-flight entitlements refresh does not re-show full workspace loading shell during internal navigation", async ({ page }) => {

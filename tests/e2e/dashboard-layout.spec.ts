@@ -5,6 +5,13 @@ async function wait(ms: number) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const nextMove = (page: Page) => page.getByTestId("dashboard-next-move-section");
+
+async function expectNextMoveLocked(page: Page) {
+  await expect(nextMove(page)).toContainText("Unlock your personalised next-best-move by generating a report.");
+  await expect(nextMove(page).getByRole("link", { name: "Get a report" })).toBeVisible();
+}
+
 async function stubDashboardDataWithRecommendations(
   page: Page,
   options?: {
@@ -79,7 +86,7 @@ test.describe("Dashboard layout redesign", () => {
     await stubEntitlements(page, "entitled");
   });
 
-  test("renders sections in PR2 order with simplified revenue snapshot", async ({ page }) => {
+  test("renders its four strips in order, with the figures of the latest report", async ({ page }) => {
     await page.route("**/v1/uploads/latest/status", async (route) => {
       await route.fulfill({
         status: 200,
@@ -134,32 +141,21 @@ test.describe("Dashboard layout redesign", () => {
       });
     });
 
-    await page.goto("/app");
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Creator Health" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Key metrics" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Signals worth watching" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Revenue trend" })).toBeVisible();
-    await expect(page.getByText("Creator Health Score")).toBeVisible();
-    await expect(page.getByText("Plan & access")).toBeVisible();
-    await expect(page.getByTestId("revenue-snapshot-card-revenue")).toContainText("Revenue");
-    await expect(page.getByTestId("revenue-snapshot-card-subscribers")).toContainText("Subscribers");
+    await page.goto("/app/dashboard");
+    await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("Net Revenue");
+    await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("$215,000");
+    await expect(page.getByTestId("dashboard-kpi-subscribers")).toContainText("Paid Subscribers");
+    await expect(page.getByTestId("dashboard-kpi-subscribers")).toContainText("12,150");
+    await expect(page.getByTestId("dashboard-whats-happening")).toContainText("Trend remains healthy with manageable variance.");
+    await expect(page.getByTestId("dashboard-next-move-section")).toContainText("Increase lifecycle messaging for annual plans.");
     await expect(page.getByText("Stability Index")).toHaveCount(0);
     await expect(page.getByText("Churn Velocity")).toHaveCount(0);
 
-    const sectionOrder = await page.locator("[data-testid='dashboard-diagnosis-section'], [data-testid^='dashboard-section-']").evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("data-testid")),
-    );
-
-    expect(sectionOrder).toEqual([
-      "dashboard-section-creator-health",
-      "dashboard-diagnosis-section",
-      "dashboard-section-what-to-do-next",
-      "dashboard-section-revenue-snapshot",
-      "dashboard-section-what-we-see",
-      "dashboard-section-revenue-trend",
-      "dashboard-section-workspace-overview",
-    ]);
+    const sections = ["dashboard-kpi-strip", "dashboard-whats-happening", "dashboard-section-revenue-trend", "dashboard-next-move-section"];
+    const shown = await page
+      .locator(sections.map((id) => `[data-testid="${id}"]`).join(", "))
+      .evaluateAll((elements) => elements.map((element) => element.getAttribute("data-testid")));
+    expect(shown).toEqual(sections);
   });
 
   test("keeps loading and empty states after layout changes", async ({ page }) => {
@@ -188,10 +184,13 @@ test.describe("Dashboard layout redesign", () => {
       });
     });
 
-    await page.goto("/app");
-    await expect(page.getByText("Loading your latest report baseline...")).toBeVisible();
-    await expect(page.getByText("No report is ready yet.")).toBeVisible();
-    await expect(page.getByText("Trendline appears once revenue history is connected")).toBeVisible();
+    await page.goto("/app/dashboard");
+    await expect(page.getByText("Loading your latest dashboard snapshot.")).toBeVisible();
+    await expect(page.getByText("Run a report to unlock your latest dashboard snapshot.")).toBeVisible();
+    await expect(page.getByTestId("dashboard-onboarding-section")).toBeVisible();
+    // No report means no figure, not a zero.
+    await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("—");
+    await expect(page.getByTestId("dashboard-kpi-subscribers")).toContainText("—");
   });
 
   test("keeps dashboard refresh error banner behavior", async ({ page }) => {
@@ -239,12 +238,12 @@ test.describe("Dashboard layout redesign", () => {
       });
     });
 
-    await page.goto("/app");
+    await page.goto("/app/dashboard");
     await expect(page.getByText("Data refresh failed")).toBeVisible();
     await expect(page.getByText("Unable to load dashboard report detail.")).toBeVisible();
   });
 
-  test("renders Pro-only recommendation cards for plan_b users", async ({ page }) => {
+  test("shows a Pro creator the one most important action", async ({ page }) => {
     const proRecommendations = [
       "Scale annual plan conversion from trial cohort insights.",
       "Tighten churn win-back automations for at-risk subscriber segments.",
@@ -280,12 +279,11 @@ test.describe("Dashboard layout redesign", () => {
       recommendedActions: proRecommendations,
     });
 
-    await page.goto("/app");
-    await expect(page.getByTestId("dashboard-action-cards-unlocked")).toBeVisible();
-    await expect(page.getByText(proRecommendations[0])).toBeVisible();
-    await expect(page.getByText(proRecommendations[1])).toBeVisible();
+    await page.goto("/app/dashboard");
+    await expect(nextMove(page)).toContainText(proRecommendations[0]);
+    await expect(page.getByText(proRecommendations[1])).toHaveCount(0);
     await expect(page.getByText(proRecommendations[2])).toHaveCount(0);
-    await expect(page.getByTestId("dashboard-action-cards-locked")).toHaveCount(0);
+    await expect(nextMove(page).getByRole("link", { name: "Get a report" })).toHaveCount(0);
   });
 
   test("renders locked upsell state for Basic users", async ({ page }) => {
@@ -298,19 +296,19 @@ test.describe("Dashboard layout redesign", () => {
       recommendedActions: [recommendationThatMustStayHidden],
     });
 
-    await page.goto("/app");
-    await expect(page.getByTestId("dashboard-action-cards-locked")).toBeVisible();
-    await expect(page.getByText("Upgrade to Pro to unlock tailored next steps based on your revenue, subscriber, and diagnosis signals.")).toBeVisible();
-    await expect(page.getByTestId("dashboard-action-cards-unlocked")).toHaveCount(0);
+    await page.goto("/app/dashboard");
+    await expectNextMoveLocked(page);
     await expect(page.getByText(recommendationThatMustStayHidden)).toHaveCount(0);
   });
 
   test("keeps recommendation content hidden while entitlements are unresolved", async ({ page }) => {
     const delayedRecommendation = "LOADING_LEAK_CHECK_001: Do not render before entitlement resolution.";
+    let resolved = false;
 
     await page.unroute("**/v1/entitlements");
     await page.route("**/v1/entitlements", async (route) => {
-      await wait(1_200);
+      await wait(5_000);
+      resolved = true;
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -338,13 +336,13 @@ test.describe("Dashboard layout redesign", () => {
       recommendedActions: [delayedRecommendation],
     });
 
-    await page.goto("/app");
-    await expect(page.getByTestId("dashboard-action-cards-loading")).toBeVisible();
+    await page.goto("/app/dashboard");
     await wait(250);
+    expect(resolved).toBe(false);
     await expect(page.getByText(delayedRecommendation)).toHaveCount(0);
 
-    await expect(page.getByTestId("dashboard-action-cards-unlocked")).toBeVisible();
-    await expect(page.getByText(delayedRecommendation)).toBeVisible();
+    await expect(nextMove(page)).toContainText(delayedRecommendation);
+    expect(resolved).toBe(true);
   });
 
   test("does not include recommendation body text in Basic-user rendered html", async ({ page }) => {
@@ -357,8 +355,8 @@ test.describe("Dashboard layout redesign", () => {
       recommendedActions: [basicRecommendationToken],
     });
 
-    await page.goto("/app");
-    await expect(page.getByTestId("dashboard-action-cards-locked")).toBeVisible();
+    await page.goto("/app/dashboard");
+    await expectNextMoveLocked(page);
 
     const html = await page.content();
     expect(html.includes(basicRecommendationToken)).toBe(false);
@@ -408,18 +406,17 @@ test.describe("Dashboard layout redesign", () => {
       recommendedActions: [premiumRecommendation],
     });
 
-    await page.goto("/app");
-    await expect(page.getByTestId("dashboard-action-cards-locked")).toBeVisible();
+    await page.goto("/app/dashboard");
+    await expectNextMoveLocked(page);
     await expect(page.getByText(premiumRecommendation)).toHaveCount(0);
 
     granted = true;
     await page.reload();
-    await expect(page.getByTestId("dashboard-action-cards-unlocked")).toBeVisible();
-    await expect(page.getByText(premiumRecommendation)).toBeVisible();
+    await expect(nextMove(page)).toContainText(premiumRecommendation);
 
     granted = false;
     await page.reload();
-    await expect(page.getByTestId("dashboard-action-cards-locked")).toBeVisible();
+    await expectNextMoveLocked(page);
     await expect(page.getByText(premiumRecommendation)).toHaveCount(0);
   });
 });

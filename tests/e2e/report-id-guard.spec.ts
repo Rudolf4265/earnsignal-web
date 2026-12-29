@@ -72,9 +72,9 @@ test.describe("Report ID guards across app surfaces", () => {
       });
     });
 
-    await page.goto("/app");
+    await page.goto("/app/dashboard");
     await expect(page.getByTestId("nav-dashboard")).toBeVisible();
-    await expect(page.getByRole("link", { name: "View" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "View latest report" })).toHaveAttribute("href", "/app/report/rep_dash_001");
     expect(Array.from(reportPaths).some((path) => /\/v1\/reports\/undefined$/i.test(path))).toBeFalsy();
   });
 
@@ -127,7 +127,7 @@ test.describe("Report ID guards across app surfaces", () => {
     await page.goto("/app/report");
 
     await expect(page.getByTestId("report-list")).toBeVisible();
-    await page.getByRole("link", { name: "View" }).first().click();
+    await page.getByRole("link", { name: "Open Report" }).first().click();
     await expect(page).toHaveURL("/app/report/rep_list_guard_001");
     await expect(page.getByTestId("report-content")).toBeVisible();
     expect(Array.from(reportPaths).some((path) => /\/v1\/reports\/undefined$/i.test(path))).toBeFalsy();

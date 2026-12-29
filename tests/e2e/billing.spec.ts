@@ -39,18 +39,25 @@ async function stubBillingStatus(page, overrides: Record<string, unknown> = {}) 
   });
 }
 
+/** A creator who has bought nothing: only then are the plans for sale. */
+const NO_PLAN = {
+  effective_plan_tier: "none",
+  entitlement_source: "none",
+  access_granted: false,
+  access_reason_code: "ENTITLEMENT_REQUIRED",
+  billing_required: true,
+  plan_tier: "none",
+  status: "inactive",
+  source: "none",
+  is_active: false,
+  can_generate_report: false,
+};
+
 test.describe("Billing flows", () => {
   test.beforeEach(async ({ page }) => {
     await stubAuthenticatedSession(page);
     await stubUnhandledApiRoutes(page);
-    await page.addInitScript(() => {
-      const w = window as Window & { __lastCheckoutUrl?: string };
-      const originalAssign = window.location.assign.bind(window.location);
-      window.location.assign = ((value: string | URL) => {
-        w.__lastCheckoutUrl = String(value);
-      }) as Location["assign"];
-      void originalAssign;
-    });
+    await page.route("https://stripe.test/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "Stripe" }));
   });
 
   test("entitled user sees active canonical plan", async ({ page }) => {
@@ -73,8 +80,8 @@ test.describe("Billing flows", () => {
   });
 
   test("checkout success redirects to stripe URL via canonical endpoint", async ({ page }) => {
-    await stubEntitlements(page, "entitled");
-    await stubBillingStatus(page);
+    await stubEntitlements(page, "unentitled");
+    await stubBillingStatus(page, NO_PLAN);
     await page.route("**/v1/billing/create-checkout-session", async (route) => {
       await route.fulfill({
         status: 200,
@@ -86,14 +93,12 @@ test.describe("Billing flows", () => {
     await page.goto("/app/billing");
     await page.getByRole("button", { name: "Choose Pro" }).click();
 
-    await expect.poll(async () => page.evaluate(() => (window as Window & { __lastCheckoutUrl?: string }).__lastCheckoutUrl ?? null)).toBe(
-      "https://stripe.test/checkout",
-    );
+    await expect(page).toHaveURL("https://stripe.test/checkout");
   });
 
   test("preview checkout still falls back to legacy billing endpoints when canonical checkout is unavailable", async ({ page }) => {
-    await stubEntitlements(page, "entitled");
-    await stubBillingStatus(page);
+    await stubEntitlements(page, "unentitled");
+    await stubBillingStatus(page, NO_PLAN);
     await page.route("**/v1/billing/create-checkout-session", async (route) => {
       await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: "not found" }) });
     });
@@ -108,9 +113,7 @@ test.describe("Billing flows", () => {
     await page.goto("/app/billing");
     await page.getByRole("button", { name: "Choose Pro" }).click();
 
-    await expect.poll(async () => page.evaluate(() => (window as Window & { __lastCheckoutUrl?: string }).__lastCheckoutUrl ?? null)).toBe(
-      "https://stripe.test/checkout-fallback",
-    );
+    await expect(page).toHaveURL("https://stripe.test/checkout-fallback");
   });
 
   test("active Pro user sees manage subscription entry point", async ({ page }) => {
@@ -119,7 +122,7 @@ test.describe("Billing flows", () => {
 
     await page.goto("/app/billing");
 
-    await expect(page.getByRole("link", { name: "Manage subscription" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Manage subscription" })).toBeVisible();
   });
 
   test("canceling Pro user sees period-end state copy", async ({ page }) => {
@@ -137,8 +140,8 @@ test.describe("Billing flows", () => {
   });
 
   test("checkout error displays safe message and request id", async ({ page }) => {
-    await stubEntitlements(page, "entitled");
-    await stubBillingStatus(page);
+    await stubEntitlements(page, "unentitled");
+    await stubBillingStatus(page, NO_PLAN);
     await page.route("**/v1/billing/create-checkout-session", async (route) => {
       await route.fulfill({
         status: 500,
@@ -161,7 +164,7 @@ test.describe("Billing flows", () => {
 
   test("config error banner appears only when backend reports checkout not configured", async ({ page }) => {
     await stubEntitlements(page, "unentitled");
-    await stubBillingStatus(page, { checkout_configured: false, plan_tier: "none", status: "inactive", is_active: false });
+    await stubBillingStatus(page, { ...NO_PLAN, checkout_configured: false });
 
     await page.goto("/app/billing");
     await expect(page.getByTestId("billing-current-plan")).toBeVisible();
@@ -173,7 +176,7 @@ test.describe("Billing flows", () => {
 
   test("checkout config banner does not appear when backend says checkout is configured", async ({ page }) => {
     await stubEntitlements(page, "unentitled");
-    await stubBillingStatus(page, { checkout_configured: true, plan_tier: "none", status: "inactive", is_active: false });
+    await stubBillingStatus(page, { ...NO_PLAN, checkout_configured: true });
     await page.route("**/v1/billing/create-checkout-session", async (route) => {
       await route.fulfill({
         status: 503,
@@ -189,8 +192,9 @@ test.describe("Billing flows", () => {
       });
     });
 
+    const status = page.waitForResponse("**/v1/billing/status");
     await page.goto("/app/billing");
-    await expect(page.getByTestId("billing-current-plan")).toBeVisible();
+    await (await status).finished();
     await page.getByRole("button", { name: "Choose Pro" }).click();
 
     await expect(page.getByTestId("billing-error-banner")).toBeVisible();
@@ -241,7 +245,7 @@ test.describe("Billing flows", () => {
 
     await page.goto("/app/billing/success");
 
-    await expect(page).toHaveURL("/app");
+    await expect(page).toHaveURL("/app/data");
     await expect(page.getByTestId("nav-dashboard")).toBeVisible();
   });
 

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { stubAuthenticatedSession, stubEntitlements } from "./test-helpers";
 
@@ -119,24 +120,17 @@ test.describe("Reports smoke", () => {
 
     await page.goto("/app/report");
 
-    const reportList = page.getByTestId("report-list");
-    const emptyState = page.getByText("No reports yet");
-    const hasRows = await reportList.isVisible().catch(() => false);
-    const hasEmptyState = await emptyState.isVisible().catch(() => false);
-    expect(hasRows || hasEmptyState).toBeTruthy();
-    expect(hasRows).toBeTruthy();
+    await expect(page.getByTestId("report-list")).toBeVisible();
 
-    const legacyRow = page.locator('[data-testid="report-list"] > div').filter({ hasText: "Legacy Artifact Row" }).first();
+    const legacyRow = page.locator('[data-testid="report-list"] > div').filter({ hasText: "Unavailable" });
     await expect(legacyRow.getByText("Unavailable")).toBeVisible();
-    await expect(legacyRow.getByRole("link", { name: "View" })).toHaveCount(0);
+    await expect(legacyRow.getByRole("link", { name: "Open Report" })).toHaveCount(0);
 
-    await page.getByRole("link", { name: "View" }).first().click();
+    await page.getByRole("link", { name: "Open Report" }).first().click();
     await expect(page).toHaveURL("/app/report/rep_smoke_001");
     await expect(page.getByTestId("report-not-found")).toHaveCount(0);
 
-    const kpiVisible = await page.getByText("Net Revenue").isVisible().catch(() => false);
-    const executiveSummaryVisible = await page.getByTestId("report-executive-summary-card").isVisible().catch(() => false);
-    expect(kpiVisible || executiveSummaryVisible).toBeTruthy();
+    await expect(page.getByTestId("report-content")).toContainText("$215,000");
 
     const pdfResponsePromise = page.waitForResponse((response) => {
       try {
@@ -147,17 +141,19 @@ test.describe("Reports smoke", () => {
       }
     });
 
+    const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download PDF" }).click();
     const pdfResponse = await pdfResponsePromise;
     const pdfHeaders = pdfResponse.headers();
     const pdfContentType = pdfHeaders["content-type"] ?? "";
     const pdfContentLength = Number(pdfHeaders["content-length"] ?? "");
-    const pdfBytes = await pdfResponse.body();
 
     expect(pdfContentType.toLowerCase()).toContain("application/pdf");
     expect(Number.isFinite(pdfContentLength)).toBeTruthy();
     expect(pdfContentLength).toBeGreaterThan(0);
-    expect(pdfBytes.byteLength).toBeGreaterThan(0);
+    // The file the customer ends up with.
+    const saved = await (await downloadPromise).path();
+    expect((await readFile(saved)).subarray(0, 4).toString()).toBe("%PDF");
     await expect.poll(() => artifactPdfHits).toBeGreaterThan(0);
     expect(wrongDetailHits).toBe(0);
   });

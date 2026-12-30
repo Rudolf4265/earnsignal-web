@@ -41,7 +41,7 @@
 - Success route: `/app/billing/success`
   - clears checkout marker
   - performs bounded refresh attempts for both entitlements + billing status
-  - redirects to `/app` after entitlements become active
+  - goes to `/app/data` once entitlements are active, never before; if the client router has not left within 3 seconds, the browser loads it
 - Cancel route: `/app/billing/cancel`
   - clears checkout marker
   - shows non-destructive canceled state

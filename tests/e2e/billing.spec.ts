@@ -249,6 +249,30 @@ test.describe("Billing flows", () => {
     await expect(page.getByTestId("nav-dashboard")).toBeVisible();
   });
 
+  test("success return leaves the page even when the client router gets no answer", async ({ page }) => {
+    await stubEntitlements(page, "entitled");
+    await stubBillingStatus(page);
+    // Held, not failed: the router falls back by itself when a request fails, but waits for one that hangs.
+    await page.route((url) => url.searchParams.has("_rsc"), () => {});
+
+    await page.goto("/app/billing/success");
+
+    await expect(page).toHaveURL("/app/data");
+    await expect(page.getByTestId("nav-dashboard")).toBeVisible();
+  });
+
+  test("success return stays on the page while access is not confirmed", async ({ page }) => {
+    await stubEntitlements(page, "unentitled");
+    await stubBillingStatus(page, NO_PLAN);
+
+    await page.goto("/app/billing/success");
+
+    await expect(page.getByText("Refresh attempts: 4")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry refresh" })).toBeEnabled();
+    await expect(page.getByText("Activation can take a moment")).toBeVisible();
+    await expect(page).toHaveURL("/app/billing/success");
+  });
+
   test("cancel return shows non-destructive state", async ({ page }) => {
     let entitlementsCalls = 0;
     await page.unroute("**/v1/entitlements");

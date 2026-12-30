@@ -12,6 +12,10 @@ import { isApiError } from "@/src/lib/api/client";
 
 const REFRESH_ATTEMPTS = 4;
 const RETRY_DELAY_MS = 1_250;
+/** Where `/app` lands. Going there directly saves a second navigation. */
+const WORKSPACE_PATH = "/app/data";
+/** How long the client router gets to leave this page before the browser loads the workspace itself. */
+const LEAVE_FALLBACK_MS = 3_000;
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -21,6 +25,8 @@ export default function BillingSuccessPage() {
   const router = useRouter();
   const { state, requestId, actions } = useAppGate();
   const entitlementState = useEntitlementState();
+  const [refreshConfirmedAccess, setRefreshConfirmedAccess] = useState(false);
+  const accessConfirmed = entitlementState.accessGranted || refreshConfirmedAccess;
   const [isRefreshing, setIsRefreshing] = useState(true);
   const [attemptCount, setAttemptCount] = useState(0);
   const [billingStatusText, setBillingStatusText] = useState<string | null>(null);
@@ -51,8 +57,9 @@ export default function BillingSuccessPage() {
         }
 
         if (entitlementsResult.status === "fulfilled" && entitlementsResult.value?.accessGranted) {
+          setRefreshConfirmedAccess(true);
           setIsRefreshing(false);
-          return true;
+          return;
         }
 
         if (attempt < maxAttempts) {
@@ -61,34 +68,32 @@ export default function BillingSuccessPage() {
       }
 
       setIsRefreshing(false);
-      return false;
     },
     [actions],
   );
 
   useEffect(() => {
-    let cancelled = false;
     clearCheckoutAttempt();
 
     const refreshTimer = window.setTimeout(() => {
-      void refreshCheckoutState({ boundedRetries: true }).then((isActive) => {
-        if (!cancelled && isActive) {
-          router.replace("/app");
-        }
-      });
+      void refreshCheckoutState({ boundedRetries: true });
     }, 0);
 
-    return () => {
-      cancelled = true;
-      window.clearTimeout(refreshTimer);
-    };
-  }, [refreshCheckoutState, router]);
+    return () => window.clearTimeout(refreshTimer);
+  }, [refreshCheckoutState]);
 
+  // The only way off this page. The client router keeps this page up until the next one is fetched and rendered,
+  // which has no upper bound on a busy device or a stalled request, so the browser takes over if it is slow.
   useEffect(() => {
-    if (entitlementState.accessGranted) {
-      router.replace("/app");
+    if (!accessConfirmed) {
+      return;
     }
-  }, [entitlementState.accessGranted, router]);
+
+    router.replace(WORKSPACE_PATH);
+    const fallbackTimer = window.setTimeout(() => window.location.replace(WORKSPACE_PATH), LEAVE_FALLBACK_MS);
+
+    return () => window.clearTimeout(fallbackTimer);
+  }, [accessConfirmed, router]);
 
   if (state === "session_expired") {
     return <SessionExpiredCallout requestId={requestId} />;
@@ -99,7 +104,7 @@ export default function BillingSuccessPage() {
       <h1 className="text-2xl font-semibold text-slate-900">Checkout complete</h1>
       <p className="text-sm text-slate-700">Payment redirect succeeded. We are verifying billing and refreshing entitlements.</p>
       <p className="text-sm text-slate-600">
-        {entitlementState.accessGranted
+        {accessConfirmed
           ? "Entitlements are active. Redirecting you to the dashboard..."
           : "Activation can take a moment while webhook events finalize."}
       </p>

@@ -43,6 +43,8 @@ async function signUp(page: Page, request: APIRequestContext, name: string): Pro
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/app\/data/, { timeout: 60_000 });
+  await page.getByTestId("welcome-modal-skip").click();
+  await expect(page.getByTestId("welcome-modal-overlay")).toHaveCount(0);
   const session = await signInByApi(request, { email, password, id: "" });
   return { email, password, id: session.user.id };
 }
@@ -166,8 +168,12 @@ test("buy: sign up, upload, pay, report, PDF, and nobody else can open it", asyn
   await page.getByRole("button", { name: "No, skip this step" }).click();
   await page.getByRole("button", { name: "Continue →" }).click();
   await page.getByTestId("staged-run-report").click();
-  await page.getByTestId("analysis-window-latest").click();
-  await page.getByTestId("currency-confirm-usd").click();
+  // The app asks for the period only when there are several, then for the currency these exports do not state.
+  const period = page.getByTestId("analysis-window-latest");
+  const usd = page.getByTestId("currency-confirm-usd");
+  await expect(period.or(usd)).toBeVisible();
+  if (await period.isVisible()) await period.click();
+  await usd.click();
   await expect(page).toHaveURL(/\/app\/report\/[^/?#]+/, { timeout: 120_000 });
   const reportId = decodeURIComponent(new URL(page.url()).pathname.split("/").pop() ?? "");
   await expect

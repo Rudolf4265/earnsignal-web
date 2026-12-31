@@ -50,7 +50,7 @@ test.describe("Marketing landing page", () => {
 
     await expect(page.getByRole("heading", { name: "Sam Okafor" })).toBeVisible();
     await expect(page.getByTestId("sample-report-provenance")).toContainText("Sam is invented.");
-    await expect(page.getByText("You earn $8,344 a month from 832 paid subscribers across Patreon and Substack.")).toBeVisible();
+    await expect(page.getByText("You earn an estimated $8,344 a month from 832 paid subscribers across Patreon and Substack.")).toBeVisible();
     for (const heading of ["The state of the business", "Action plan", "Key findings", "Business Health", "Patreon tiers"]) {
       await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
     }

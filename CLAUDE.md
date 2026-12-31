@@ -24,15 +24,10 @@ This is the mirror image of the backend, where `render.yaml` **is** authoritativ
 and a push rewrites live service config. Same lesson, opposite direction: know
 which one you are in before claiming a config change will take effect.
 
-### Known mismatch: CI does not test what production runs
+### CI and production use the same Node major
 
-    Vercel (production)  Node 24.x
-    GitHub Actions CI    Node 20
-
-Verified 2026-08-21. A four-major-version gap, so CI passing is not evidence the
-production build works. The backend had exactly this bug with Python 3.11/3.12
-and it broke a deploy. There is no `engines` field in `package.json` and no
-`.nvmrc`, so nothing in the repo pins either side.
+Both are on Node 24 (`node-version` in `.github/workflows`; Vercel's dashboard setting, read 2026-08-21).
+There is no `engines` field and no `.nvmrc`, so a change on either side has to be made on the other by hand.
 
 ### Dependencies are already reproducible — do not "fix" them
 
@@ -41,28 +36,21 @@ and it broke a deploy. There is no `engines` field in `package.json` and no
 came from `requirements.txt` having floor constraints and no lockfile. **That
 problem does not exist here.** Pinning `package.json` would be cargo-culting.
 
-### Two cross-repo guards pass by skipping
+### Cross-repo guards run in the backend's CI
 
-Both exit successfully when their input is missing, so a green CI run does not
-mean they checked anything:
-
-- **`api:generate:check`** — `exit 0` when `OPENAPI_SCHEMA_URL` is unset
-  (`.github/workflows/ci.yml`, and again inside
-  `scripts/generate-openapi-types.mjs`). While unset,
-  `src/lib/api/generated/schema.ts` can drift from the backend's OpenAPI
-  indefinitely with nothing detecting it.
-- **`source-manifest:generate:check`** — skips when `creator_optimizer` is not
-  available as a sibling checkout or via `CREATOR_OPTIMIZER_REPO`.
-
-Before trusting either, confirm the input is actually present in the run.
+This repo cannot read the private backend, so `creator_optimizer`'s "Frontend Contract Sync" job checks the
+generated API types, the source manifest and the sample report against the web branch of the same name, or `main`.
+Run locally, `source-manifest:generate:check` still skips when the backend is not a sibling checkout or named by
+`CREATOR_OPTIMIZER_REPO`.
 
 ### Before you
 
 - **claim a deploy-config change will take effect** → there is no `vercel.json`;
   check the Vercel dashboard or API. In `creator_optimizer` the opposite holds.
-- **claim CI proves the build works** → CI is Node 20, production is Node 24.x.
+- **claim CI proves the build works** → it proves the code builds on the same Node major, not that Vercel's settings do.
 - **touch `src/lib/api/generated/schema.ts`** → it is generated. Regenerate with
-  `npm run api:generate` against the backend's OpenAPI; do not hand-edit.
+  `npm run api:generate` against the backend's OpenAPI; do not hand-edit. This repo is public, so the generator
+  leaves out the backend's descriptions.
 - **trust a green `:check` script** → confirm it did not take its skip path.
 
 **The blind spot is deploy time.** Anything that only breaks during build or

@@ -1,0 +1,312 @@
+{
+  "report": {
+    "additional_income": {
+      "deal_count": 4,
+      "highest_paid_month": 850.0,
+      "latest_income_month": "2026-12",
+      "latest_income_month_label": "Dec 2026",
+      "lowest_paid_month": 450.0,
+      "monthly_average": 417.0,
+      "monthly_series": [
+        {
+          "income": 600.0,
+          "month": "2026-07"
+        },
+        {
+          "income": 0.0,
+          "month": "2026-08"
+        },
+        {
+          "income": 850.0,
+          "month": "2026-09"
+        },
+        {
+          "income": 600.0,
+          "month": "2026-10"
+        },
+        {
+          "income": 0.0,
+          "month": "2026-11"
+        },
+        {
+          "income": 450.0,
+          "month": "2026-12"
+        }
+      ],
+      "months_with_income": 4,
+      "outside_window_total": 0.0,
+      "pipeline_count": 1,
+      "pipeline_total": 900.0,
+      "top_brands": [
+        {
+          "brand": "Fernhill Paper",
+          "total": 1300.0
+        },
+        {
+          "brand": "Northpeak Tea",
+          "total": 1200.0
+        }
+      ],
+      "window_label": "Jul 2026 to Dec 2026",
+      "window_months": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "window_total": 2500.0
+    },
+    "business_health": {
+      "band": null,
+      "components": [
+        {
+          "key": "retention",
+          "label": "Retention",
+          "measured": false,
+          "score": null,
+          "value_label": "Not measured: this upload does not show members and cancellations for each month",
+          "weight": 30
+        },
+        {
+          "key": "platform_balance",
+          "label": "Platform balance",
+          "measured": true,
+          "score": 69,
+          "value_label": "62% of subscription income from Patreon",
+          "weight": 20
+        },
+        {
+          "key": "recurring_share",
+          "label": "Recurring income",
+          "measured": true,
+          "score": 95,
+          "value_label": "100% of platform income is subscription-based",
+          "weight": 15
+        },
+        {
+          "key": "tier_balance",
+          "label": "Payer and tier balance",
+          "measured": true,
+          "score": 90,
+          "value_label": "largest tier (Pro) brings in 33% of tier income",
+          "weight": 15
+        },
+        {
+          "key": "growth",
+          "label": "Growth",
+          "measured": false,
+          "score": null,
+          "value_label": "Not measured yet: needs reports three months apart",
+          "weight": 12
+        },
+        {
+          "key": "consistency",
+          "label": "Consistency",
+          "measured": false,
+          "score": null,
+          "value_label": "Not measured: this upload has no month-by-month revenue",
+          "weight": 8
+        }
+      ],
+      "confidence": "low",
+      "not_measured": [
+        "Retention",
+        "Growth",
+        "Consistency"
+      ],
+      "not_measured_note": "Not measured, and not counted in the score: Retention (this upload does not show members and cancellations for each month); Growth (needs reports three months apart); Consistency (this upload has no month-by-month revenue). Brand deals and other income are shown separately and are not part of this score.",
+      "not_scored_reason": null,
+      "partial": true,
+      "partial_note": "This is a partial score. Retention, its heaviest part, is not measured in this upload, so it does not rate the business as a whole and cannot be compared with a score that includes retention.",
+      "score": 83,
+      "strongest": "recurring_share",
+      "version": "bh-2",
+      "weakest": "platform_balance"
+    },
+    "metric_snapshot": {
+      "active_subscribers": 832,
+      "latest_net_revenue": 8344.0,
+      "period_end": "2026-12"
+    },
+    "report_narrative": {
+      "actions": [
+        {
+          "detail": "Keep it 3 sentences or fewer.",
+          "timeframe": "This week",
+          "title": "This week, export your declined patron list from Patreon and send a personal email: say their payment did not go through and link to where they can update their payment method."
+        },
+        {
+          "detail": "Your next report will show how revenue and subscribers changed since this one.",
+          "timeframe": "Next month",
+          "title": "Upload a fresh export next month."
+        }
+      ],
+      "findings": [
+        {
+          "detail": "Substack brings in the other 38%, so the business does not rest on one platform alone.",
+          "title": "62% of your subscription income comes from Patreon."
+        },
+        {
+          "detail": "That is an average of $417 a month. The months with a payment ranged from $450 to $850. Nothing was paid in 2 of those 6 months. Fernhill Paper is the largest at $1,300. $900 more is booked and not yet paid.",
+          "title": "Brand deals brought in $2,500 over the last six months."
+        },
+        {
+          "detail": "A declined payment is not a cancellation: the payment did not go through. Monthly churn is not measured in this upload.",
+          "title": "41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026."
+        },
+        {
+          "detail": "That is 63% of all declined payments, in a tier that brings in 21% of tier income.",
+          "title": "26 of your 41 declined payments are in the Supporter tier."
+        },
+        {
+          "detail": "It is your largest tier by income, at 33% of tier income.",
+          "title": "The Pro tier brings in $1,700 a month from 68 members."
+        }
+      ],
+      "headline": "You earn an estimated $8,344 a month from 832 paid subscribers across Patreon and Substack.",
+      "key_points": [
+        "62% of your subscription income comes from Patreon.",
+        "Brand deals brought in $2,500 over the last six months.",
+        "41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026."
+      ],
+      "opportunities": [
+        {
+          "detail": "If a payment reminder fixed 15-20% of them (a working assumption, not a guarantee), that would be 6–8 patrons, roughly $53–$71/month. It needs no new audience.",
+          "estimated_value": "",
+          "timeframe": "This week",
+          "title": "41 Patreon patrons have a declined payment (avg pledge ~$8.83). The payment did not go through; that is not the same as cancelling."
+        }
+      ],
+      "risks": [],
+      "status": "fallback",
+      "strengths": [
+        "Recurring income: 100% of platform income is subscription-based.",
+        "Payer and tier balance: largest tier (Pro) brings in 33% of tier income."
+      ],
+      "summary": [
+        "You earn an estimated $8,344 a month from 832 paid subscribers, before platform fees. Patreon brings in 62% of that and Substack the rest. Brand deals add an average of $417 a month over the last six months (Jul 2026 to Dec 2026). Nothing was paid in 2 of those 6 months. Your partial Business Health score, which leaves out retention because it is not measured, is 83 out of 100: strongest on recurring income and weakest on platform balance.",
+        "41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026. A declined payment is not a cancellation: the payment did not go through. Monthly churn is not measured in this upload.",
+        "This week, export your declined patron list from Patreon and send a personal email: say their payment did not go through and link to where they can update their payment method."
+      ],
+      "version": "narrative-1"
+    },
+    "revenue_note": "Revenue here is an estimate from what your members have pledged or are priced at, before platform fees, refunds and failed payments. It is not the amount paid out to you.",
+    "risk_labels": {
+      "churn": null,
+      "platform_concentration": "low"
+    },
+    "sections": {
+      "outlook": {
+        "churn_outlook": {
+          "analysis_mode": "full",
+          "availability": "unavailable",
+          "confidence": 0.4,
+          "confidence_adjusted": true,
+          "data_quality_level": "full",
+          "evidence_strength": "none",
+          "explanation": "Churn is not measured: this upload does not show members and cancellations for each month. 41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026. A declined payment is not a cancellation.",
+          "insufficient_reason": "native_member_export_snapshot_history",
+          "level": "unknown",
+          "reason_codes": [
+            "native_member_export_snapshot_history",
+            "churn_rate_unavailable",
+            "data_quality_full",
+            "analysis_mode_full",
+            "confidence_medium",
+            "churn_risk_unavailable"
+          ],
+          "score_0_100": null,
+          "score_before_adjustment": null
+        },
+        "platform_risk_outlook": {
+          "analysis_mode": "full",
+          "availability": "limited",
+          "confidence": 0.65,
+          "confidence_adjusted": true,
+          "data_quality_level": "full",
+          "evidence_strength": "moderate",
+          "explanation": "Patreon brings in 62% of your subscription income. That is a low level of dependence on one platform. Whether that dependence is rising cannot be judged from one month.",
+          "insufficient_reason": "platform_risk_trend_unmeasured",
+          "level": "low",
+          "reason_codes": [
+            "confidence_medium",
+            "platform_risk_trend_unmeasured"
+          ],
+          "score_0_100": 41,
+          "score_before_adjustment": 41
+        }
+      },
+      "platform_mix": {
+        "concentration_risk": 41,
+        "shares": [
+          {
+            "platform": "patreon",
+            "revenue": 5160.0,
+            "share": 0.6184
+          },
+          {
+            "platform": "substack",
+            "revenue": 3184.0,
+            "share": 0.3816
+          }
+        ],
+        "volatility": null
+      },
+      "revenue_snapshot": {
+        "delta": null,
+        "series": [
+          {
+            "month": "2026-12",
+            "net_revenue": 8344.0
+          }
+        ]
+      },
+      "tier_health": {
+        "snapshot_tier_breakdown": [
+          {
+            "active": 16,
+            "decline_rate": 0.0,
+            "declined": 0,
+            "mrr_cents": 80000,
+            "source": "patreon_member_snapshot",
+            "tier": "Inner Circle"
+          },
+          {
+            "active": 130,
+            "decline_rate": 0.078,
+            "declined": 11,
+            "mrr_cents": 156000,
+            "source": "patreon_member_snapshot",
+            "tier": "Learner"
+          },
+          {
+            "active": 68,
+            "decline_rate": 0.0556,
+            "declined": 4,
+            "mrr_cents": 170000,
+            "source": "patreon_member_snapshot",
+            "tier": "Pro"
+          },
+          {
+            "active": 220,
+            "decline_rate": 0.1057,
+            "declined": 26,
+            "mrr_cents": 110000,
+            "source": "patreon_member_snapshot",
+            "tier": "Supporter"
+          }
+        ]
+      }
+    },
+    "source_alignment": {
+      "export_months": {
+        "patreon": "2026-12",
+        "substack": "2026-12"
+      },
+      "status": "aligned"
+    },
+    "trend_history_label": "Combined revenue this month — Patreon + Substack (Dec 2026)"
+  }
+}

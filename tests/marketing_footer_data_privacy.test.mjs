@@ -75,7 +75,7 @@ test("marketing home page includes trust framing and the data privacy destinatio
   // pills; the Data Use & Privacy destination remains linked via the shared
   // trust microcopy component and the marketing footer.
   assert.equal(source.includes("Private uploads"), true);
-  assert.equal(source.includes("Never used to train AI models"), true);
+  assert.equal(source.includes("Never used to train public AI models"), true);
   assert.equal(trustSource.includes('TRUST_MICROCOPY_HEADING = "Your data stays private"'), true);
   assert.equal(trustSource.includes("MARKETING_TRUST_MICROCOPY_BODY"), true);
   assert.equal(

@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 
 import { TaxWorksheetView } from "@/src/components/tax/tax-worksheet";
+import { TAX_WORKSHEET_ENABLED } from "@/src/lib/features";
 
 /**
  * Tax worksheet for your accountant.
@@ -21,6 +22,10 @@ function TaxWorksheetForReport() {
 }
 
 export default function TaxPage() {
+  if (!TAX_WORKSHEET_ENABLED) {
+    notFound();
+  }
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="space-y-3">

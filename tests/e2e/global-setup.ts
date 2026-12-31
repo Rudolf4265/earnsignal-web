@@ -120,6 +120,8 @@ export default async function globalSetup(_config: FullConfig) {
     cwd: appWorkspaceRoot,
     env: {
       ...process.env,
+      // Off for customers (src/lib/features.ts). On here so the worksheet stays tested until it is released.
+      NEXT_PUBLIC_TAX_WORKSHEET_ENABLED: "true",
       BROWSER: "none",
       FORCE_COLOR: "1",
       DEBUG_COLORS: "1",

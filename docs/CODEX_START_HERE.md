@@ -42,6 +42,9 @@ These product-trust and report-quality behaviors are now intentional and must be
 - **Report-tier credit enforcement:** one-time Report-tier credit limits are enforced server-side. Free/unentitled users cannot bypass paid report creation, and free-preview runs do not consume later paid Report-tier credit.
 - **Report-run source snapshots:** generated reports use persisted `ReportRunSource` rows. Worker execution, report detail, and artifact/PDF views must stay tied to the snapped run scope, not current workspace state.
 - **Remembered source defaults:** source defaults come from backend workspace state. Stale client state must not resurrect removed, not-ready, or cleared sources.
+- **Sample report:** `src/lib/sample-report/sample-report.json` is the engine's output, copied from the backend's `tests/fixtures/sample_report/`. Never edit its figures; regenerate it there with `UPDATE_SAMPLE_REPORT=1` and copy it.
+- **Currency and period questions:** the API refuses a run with a code (`CURRENCY_CONFIRMATION_REQUIRED`, `REPORT_SELECTION_REQUIRED`) and the page asks. The page never decides either itself.
+- **Tax worksheet:** hidden from customers (`src/lib/features.ts`) until its release checks are met.
 - **Generated report direction:** the report should remain a narrative-first business diagnosis, closer in spirit to `/sample-report` than to a dashboard stack.
 
 ---
@@ -118,3 +121,5 @@ Then verify no UI surface is manually constructing data the API now provides dir
 - `creator_optimizer` is the backend and source of truth for all business logic.
 - The companion start-here guide for that repo is at `creator_optimizer/docs/CODEX_START_HERE.md`.
 - For changes that touch the API contract, see `docs/CROSS_REPO_CONTEXT.md` and `creator_optimizer/docs/PRODUCTION_VALIDATION.md`.
+
+What Sprint 0 changed and what comes next: `docs/SPRINT_0_EXECUTION.md` in `creator_optimizer`.

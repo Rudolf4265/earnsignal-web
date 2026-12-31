@@ -21,7 +21,7 @@ const cards = [
     },
     back: {
       tag: "Churn Blind Spot",
-      explain: (<>The exact churn window — which tier, which month of membership, how many subscribers — and <strong className="font-bold text-brand-accent-teal">what addressing it at that specific moment is worth in revenue</strong>.</>),
+      explain: (<>Which tier has the most declined payments, how many members are affected, and <strong className="font-bold text-brand-accent-teal">your monthly churn when your file includes cancellations</strong>.</>),
     },
   },
   {

@@ -484,7 +484,7 @@ test.describe("Report UI audit capture", () => {
 
       await page.goto(`/app/report/${scenario.reportId}`);
       await expect(page.getByTestId("report-content")).toBeVisible();
-      await expect(page.getByText("Executive Summary")).toBeVisible();
+      await expect(page.getByText("1. Key findings")).toBeVisible();
 
       await writeAuditArtifacts(page, scenario);
     });

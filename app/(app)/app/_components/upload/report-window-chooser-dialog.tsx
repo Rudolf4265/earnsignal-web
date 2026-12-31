@@ -84,7 +84,7 @@ export default function ReportWindowChooserDialog({
               <button
                 type="button"
                 data-testid="analysis-window-latest"
-                disabled={!latestSnapshotWindow || busy}
+                disabled={busy}
                 onClick={onRunLatestWindow}
                 className={buttonClassName({
                   variant: "primary",

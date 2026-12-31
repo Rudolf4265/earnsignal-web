@@ -126,7 +126,7 @@ test("buildReportDetailPresentationModel maps production sections into structure
 
   assert.equal(model.heroTitle, "Combined Report — 2 Sources");
   assert.equal(model.executiveSummary[0], "Revenue quality improved while volatility eased.");
-  assert.equal(model.heroMetrics.some((metric) => metric.label === "Net Revenue"), true);
+  assert.equal(model.heroMetrics.some((metric) => metric.label === "Revenue"), true);
   assert.equal(model.heroMetrics.some((metric) => metric.label === "Creator Health"), true);
   assert.equal(model.heroMetrics.some((metric) => metric.label === "Platform Risk"), true);
   assert.equal(model.keySignals.length > 0, true);

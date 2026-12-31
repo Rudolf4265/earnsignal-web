@@ -53,6 +53,7 @@ import { buildReportSourceRoleLine, rewriteReportSnapshotCoverageNote } from "@/
 import { buildReportFraming, formatIncludedSourceCountLabel, normalizePlatformsIncluded } from "@/src/lib/report/source-labeling";
 import { buildReportWowSummaryViewModel, type ReportWowSummaryViewModel } from "@/src/lib/report/wow-summary-view-model";
 import { buildRevenueExplanation, isDataCompletenessAction } from "@/src/lib/report/premium-narrative";
+import { TAX_WORKSHEET_ENABLED } from "@/src/lib/features";
 import { buildReportNarrativePageModel, platformDisplayName } from "@/src/lib/report/report-narrative";
 import { ReportAudienceGrowthSection } from "./_components/ReportAudienceGrowthSection";
 import { ReportStrengthsRisksSection } from "./_components/ReportStrengthsRisksSection";
@@ -788,7 +789,8 @@ function buildKeyFindings(model: ReportDetailPresentationModel, wowSummary: Repo
     });
   }
 
-  if (growth) {
+  // "--" means growth was not measured. It starts with a minus sign and used to read "Revenue trend is down".
+  if (growth && /[a-z0-9]/i.test(growth.value)) {
     const normalizedGrowth = growth.value.toLowerCase();
     const growthHeadline =
       normalizedGrowth.includes("down") || growth.value.startsWith("-")
@@ -1770,7 +1772,7 @@ export default function ReportPage() {
                     ? [
                         // No revenue found is said, not shown as "$0".
                         {
-                          label: "Revenue",
+                          label: narrativeModel.glance.revenueEstimateNote ? "Estimated revenue" : "Revenue",
                           value: narrativeModel.glance.hasRevenue ? getHeroMetric(presentation, "net_revenue")?.value ?? "$--" : "None found",
                         },
                         { label: "Subscribers", value: getSubscriberMetric(presentation, ["subscribers"])?.value ?? "—" },
@@ -1780,7 +1782,7 @@ export default function ReportPage() {
                         // A share of income, as a percentage. The old tile printed a 0-100 risk score with a % sign.
                         { label: "Largest platform", value: narrativeModel.glance.largestPlatformLabel ?? "—" },
                         ...(businessHealth
-                          ? [{ label: "Business Health", value: businessHealth.scoreLabel }]
+                          ? [{ label: businessHealth.title, value: businessHealth.scoreLabel }]
                           : narrativeModel.healthNotScoredReason
                             ? [{ label: "Business Health", value: "Not scored" }]
                             : []),
@@ -1805,6 +1807,13 @@ export default function ReportPage() {
                   ))}
                 </div>
               ) : null}
+              {[narrativeModel?.glance.churnCorrectionNote, narrativeModel?.glance.revenueEstimateNote].map((note) =>
+                note ? (
+                  <p key={note} className="mt-4 max-w-3xl text-sm leading-7 text-brand-text-muted" data-testid="report-figures-note">
+                    {note}
+                  </p>
+                ) : null,
+              )}
             </div>
 
             {showFullReportContent ? (
@@ -2331,7 +2340,7 @@ export default function ReportPage() {
                 </DocumentSection>
 
                 {/* Only on a full report: a free preview carries no Business Health, and the worksheet is not on the free plan. */}
-                {businessHealth && state.report?.id ? (
+                {TAX_WORKSHEET_ENABLED && businessHealth && state.report?.id ? (
                   <DocumentSection
                     number={nextSectionNumber()}
                     title="Tax worksheet for your accountant"

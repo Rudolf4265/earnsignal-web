@@ -5,12 +5,6 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
-    inputs:
-      run_e2e:
-        description: "Run optional Playwright e2e job"
-        required: false
-        type: boolean
-        default: false
 
 jobs:
   verify:
@@ -22,7 +16,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Must match the Vercel project's Node version (24.x) so a green
+          # build here is evidence about the production build.
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -49,8 +45,11 @@ jobs:
           fi
 
           if [ -z "$NPM_MIRROR_REGISTRY" ]; then
-            echo "::error::NPM_MIRROR_REGISTRY is required in CI because direct access to registry.npmjs.org is blocked. Set it as a repository variable or secret to your mirror URL."
-            exit 1
+            # GitHub-hosted runners reach registry.npmjs.org directly. A mirror
+            # is only used when one is configured; with a mirror configured,
+            # the token below is still mandatory.
+            echo "::notice::NPM_MIRROR_REGISTRY not set; installing from the default npm registry."
+            exit 0
           fi
 
           if [ -z "${NPM_TOKEN:-}" ]; then
@@ -65,10 +64,10 @@ jobs:
           MIRROR_NO_PROTOCOL="${MIRROR_NO_PROTOCOL#https://}"
           MIRROR_HOST_PATH="${MIRROR_NO_PROTOCOL%/}"
 
-          cat > "$GITHUB_WORKSPACE/.npmrc" <<EOF
-registry=${NPM_MIRROR_REGISTRY}
-always-auth=${ALWAYS_AUTH_VALUE}
-EOF
+          # printf, not a heredoc: a heredoc body/terminator at column 0 ends the
+          # YAML block scalar and makes the whole workflow file unparseable
+          # (every run failed at startup with zero jobs until this was fixed).
+          printf '%s\n' "registry=${NPM_MIRROR_REGISTRY}" "always-auth=${ALWAYS_AUTH_VALUE}" > "$GITHUB_WORKSPACE/.npmrc"
 
           if [ -n "${NPM_SCOPE:-}" ]; then
             printf '%s\n' "${NPM_SCOPE}:registry=${NPM_MIRROR_REGISTRY}" >> "$GITHUB_WORKSPACE/.npmrc"
@@ -86,6 +85,11 @@ EOF
           NPM_MIRROR_REGISTRY="${NPM_MIRROR_REGISTRY_VAR:-}"
           if [ -z "$NPM_MIRROR_REGISTRY" ]; then
             NPM_MIRROR_REGISTRY="${NPM_MIRROR_REGISTRY_SECRET:-}"
+          fi
+
+          if [ -z "$NPM_MIRROR_REGISTRY" ]; then
+            echo "No npm mirror configured; nothing to validate."
+            exit 0
           fi
 
           EFFECTIVE_REGISTRY="$(npm config get registry)"
@@ -124,8 +128,7 @@ EOF
               { print }
             ' "$GITHUB_WORKSPACE/.npmrc"
           else
-            echo "::error::Expected CI .npmrc was not created."
-            exit 1
+            echo "No CI .npmrc generated (no mirror configured); using the default registry."
           fi
 
       - name: Install dependencies
@@ -135,7 +138,7 @@ EOF
             exit 0
           fi
 
-          if rg -q "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci.log; then
+          if grep -Eq "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci.log; then
             echo "::error::npm ci failed with mirror authentication/authorization error (401/403). Verify NPM_TOKEN read access and mirror permissions for the requested packages."
           else
             echo "::error::npm ci failed. See log above for details."
@@ -154,32 +157,10 @@ EOF
       - name: Lint
         run: npm run lint
 
-      - name: Check generated OpenAPI types (optional)
-        env:
-          OPENAPI_SCHEMA_URL_VAR: ${{ vars.OPENAPI_SCHEMA_URL }}
-          OPENAPI_SCHEMA_URL_SECRET: ${{ secrets.OPENAPI_SCHEMA_URL }}
-        run: |
-          set -euo pipefail
-          OPENAPI_SCHEMA_URL="${OPENAPI_SCHEMA_URL_VAR:-}"
-          if [ -z "$OPENAPI_SCHEMA_URL" ]; then
-            OPENAPI_SCHEMA_URL="${OPENAPI_SCHEMA_URL_SECRET:-}"
-          fi
-
-          if [ -z "$OPENAPI_SCHEMA_URL" ]; then
-            echo "OPENAPI_SCHEMA_URL not set in CI; skipping api:generate:check."
-            exit 0
-          fi
-
-          export OPENAPI_SCHEMA_URL
-          npm run api:generate:check
-
-      - name: Check generated source manifest (optional)
-        run: |
-          set -euo pipefail
-          # Skips gracefully when creator_optimizer is not available in the CI environment.
-          # To enforce: clone creator_optimizer as a sibling directory before this step,
-          # or set CREATOR_OPTIMIZER_REPO to its path.
-          npm run source-manifest:generate:check
+      # The generated API types, source manifest and sample report are compared
+      # with the backend in the backend's own CI (guardrails.yml, "Frontend
+      # Contract Sync"). That repository is private, so it cannot be done here;
+      # the two "optional" steps that used to stand here had never run.
 
       - name: Build
         run: npm run build
@@ -187,13 +168,24 @@ EOF
       - name: Run unit tests
         run: npm test
 
-      - name: E2E status
-        run: echo "Playwright e2e is optional and skipped by default in CI."
-
+  # The app in a real browser against stubbed API answers, so it needs no
+  # secrets. Until 2026-12-29 this ran only by hand and a green "e2e-skipped"
+  # job stood in for it.
   e2e:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_e2e == true }}
-    needs: verify
-    runs-on: ubuntu-latest
+    name: e2e (${{ matrix.shard }} of 4)
+    # Not ubuntu-latest: that is now 26.04, which this Playwright version does not support.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://e2e-local.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: e2e-anon-key
+      NEXT_PUBLIC_API_BASE_URL: https://api.e2e.test
+      # Off for customers; on here so the worksheet stays tested.
+      NEXT_PUBLIC_TAX_WORKSHEET_ENABLED: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -201,7 +193,9 @@ EOF
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Must match the Vercel project's Node version (24.x) so a green
+          # build here is evidence about the production build.
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -234,8 +228,11 @@ EOF
           fi
 
           if [ -z "$NPM_MIRROR_REGISTRY" ]; then
-            echo "::error::NPM_MIRROR_REGISTRY is required in CI because direct access to registry.npmjs.org is blocked. Set it as a repository variable or secret to your mirror URL."
-            exit 1
+            # GitHub-hosted runners reach registry.npmjs.org directly. A mirror
+            # is only used when one is configured; with a mirror configured,
+            # the token below is still mandatory.
+            echo "::notice::NPM_MIRROR_REGISTRY not set; installing from the default npm registry."
+            exit 0
           fi
 
           if [ -z "${NPM_TOKEN:-}" ]; then
@@ -250,10 +247,10 @@ EOF
           MIRROR_NO_PROTOCOL="${MIRROR_NO_PROTOCOL#https://}"
           MIRROR_HOST_PATH="${MIRROR_NO_PROTOCOL%/}"
 
-          cat > "$GITHUB_WORKSPACE/.npmrc" <<EOF
-registry=${NPM_MIRROR_REGISTRY}
-always-auth=${ALWAYS_AUTH_VALUE}
-EOF
+          # printf, not a heredoc: a heredoc body/terminator at column 0 ends the
+          # YAML block scalar and makes the whole workflow file unparseable
+          # (every run failed at startup with zero jobs until this was fixed).
+          printf '%s\n' "registry=${NPM_MIRROR_REGISTRY}" "always-auth=${ALWAYS_AUTH_VALUE}" > "$GITHUB_WORKSPACE/.npmrc"
 
           if [ -n "${NPM_SCOPE:-}" ]; then
             printf '%s\n' "${NPM_SCOPE}:registry=${NPM_MIRROR_REGISTRY}" >> "$GITHUB_WORKSPACE/.npmrc"
@@ -275,7 +272,7 @@ EOF
             exit 0
           fi
 
-          if rg -q "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci-e2e.log; then
+          if grep -Eq "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci-e2e.log; then
             echo "::error::npm ci failed with mirror authentication/authorization error (401/403). Verify NPM_TOKEN read access and mirror permissions for the requested packages."
           else
             echo "::error::npm ci failed. See log above for details."
@@ -292,30 +289,21 @@ EOF
           exit 1
 
       - name: Install e2e dependencies
-        id: e2e_deps
-        continue-on-error: true
         run: npm --prefix tests/e2e ci
 
-      - name: Install Playwright browsers (optional job)
-        id: e2e_browsers
-        if: ${{ steps.e2e_deps.outcome == 'success' }}
-        continue-on-error: true
-        run: npm --prefix tests/e2e exec playwright install --with-deps
+      - name: Install Playwright browser
+        run: npm --prefix tests/e2e exec -- playwright install --with-deps chromium
 
       - name: Build app
         run: npm run build
 
       - name: Run e2e tests
-        if: ${{ steps.e2e_deps.outcome == 'success' && steps.e2e_browsers.outcome == 'success' }}
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
 
-      - name: Skip e2e on Playwright install restrictions
-        if: ${{ steps.e2e_deps.outcome != 'success' || steps.e2e_browsers.outcome != 'success' }}
-        run: echo "Playwright install blocked or unavailable; skipping e2e run."
-
-  e2e-skipped:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.run_e2e == true) }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: E2E skipped
-        run: echo "Playwright e2e job skipped. Trigger workflow_dispatch with run_e2e=true to run it."
+      - name: Keep the evidence of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: tests/e2e/test-results
+          if-no-files-found: warn

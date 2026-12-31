@@ -20,11 +20,11 @@ test("marketing hero keeps the private business diagnosis positioning", async ()
   assert.equal(source.includes("Free validation"), true);
   assert.equal(source.includes("Private uploads"), true);
   assert.equal(source.includes("No public estimates"), true);
-  assert.equal(source.includes("Never used to train AI models"), true);
+  assert.equal(source.includes("Never used to train public AI models"), true);
   assert.equal(source.includes("upload anything"), false);
 });
 
-test("supported-today section is visual, logo-based, and includes a non-supported Snapchat roadmap card", async () => {
+test("supported-today section is visual, logo-based, and advertises only supported platforms", async () => {
   const source = await readFile(marketingSectionsPath, "utf8");
 
   assert.equal(source.includes("SUPPORTED TODAY"), true);
@@ -37,14 +37,12 @@ test("supported-today section is visual, logo-based, and includes a non-supporte
   assert.equal(source.includes('icon: "/platforms/youtube.png"'), true);
   assert.equal(source.includes('icon: "/platforms/instagram.svg"'), true);
   assert.equal(source.includes('icon: "/platforms/tiktok.svg"'), true);
-  assert.equal(source.includes('icon: "/platforms/snapchat.svg"'), true);
 
-  assert.equal(source.includes('platform: "Snapchat"'), true);
-  assert.equal(source.includes('description: "Audience & performance data"'), true);
-  assert.equal(source.includes('format: "Coming soon"'), true);
-  assert.equal(source.includes('note: "Expanding platform support"'), true);
-  assert.equal(source.includes("Coming Soon"), true);
-  assert.equal(source.includes("Expanding platform support"), true);
+  // 3cce50a removed the Snapchat "coming soon" card: unsupported platforms are not advertised.
+  assert.equal(source.includes("snapchat"), false);
+  assert.equal(source.includes("Snapchat"), false);
+  assert.equal(source.includes('format: "Coming soon"'), false);
+  assert.equal(source.includes("comingSoon: true"), false);
 
   assert.equal(source.includes("Upload real exports from the platforms you already use"), false);
   assert.equal(source.includes("See income drivers, subscriber health, and platform risk in one report"), false);
@@ -66,8 +64,9 @@ test("homepage sample output and early diagnostics align with the sample-report 
   assert.equal(homeSource.includes("<SampleReportTabs />"), true);
   assert.equal(sampleTabsSource.includes('data-testid="marketing-sample-report-tabs"'), true);
   assert.equal(sampleTabsSource.includes("SAMPLE OUTPUT"), true);
-  assert.equal(sampleTabsSource.includes("Cancellations from $8 tier"), true);
-  assert.equal(sampleTabsSource.includes("Modelled upside: +18% monthly revenue"), true);
+  // Its figures come from the engine's report, not from the component.
+  assert.equal(sampleTabsSource.includes("sample-report/sample-report"), true);
+  assert.equal(sampleTabsSource.includes("Modelled upside"), false);
   assert.equal(homeSource.includes("<MarketingDataRevealsSection />"), false);
   assert.equal(homeSource.includes("<MarketingSupportedTodaySection />"), true);
   assert.equal(sectionsSource.includes("EXAMPLE DIAGNOSTICS"), true);

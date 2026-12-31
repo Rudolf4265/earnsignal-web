@@ -71,12 +71,19 @@ function EarnScoreGauge({ score, stateLabel, loading }: EarnScoreGaugeProps) {
   const [gaugeValue, setGaugeValue] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // Reset the arc when the gauge has nothing to show. Done during render
+  // (React's "adjust state when a prop changes" pattern) rather than inside the
+  // effect, where a synchronous setState triggers a cascading re-render.
+  const active = score !== null && !loading;
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) setGaugeValue(0);
+  }
+
   useEffect(() => {
     if (timerRef.current !== undefined) clearTimeout(timerRef.current);
-    if (score === null || loading) {
-      setGaugeValue(0);
-      return;
-    }
+    if (score === null || loading) return;
     // Same approach as HeroCards.tsx: delay 300ms then trigger CSS transition
     timerRef.current = setTimeout(() => {
       setGaugeValue(Math.round((ARC_LEN * score) / 100));
@@ -252,55 +259,6 @@ function MetricKpiCard({ label, value, deltaText, loading, testId }: MetricKpiCa
   );
 }
 
-// ── Tax coming-soon card ──────────────────────────────────────────────────────
-
-function TaxComingSoonCard() {
-  return (
-    <article
-      className="relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-brand-border/50 bg-brand-panel p-5 shadow-brand-card"
-      data-testid="dashboard-kpi-tax"
-    >
-      <p className="text-[10px] font-bold uppercase tracking-[0.20em] text-brand-text-muted">
-        Est. Tax Liability
-      </p>
-
-      <div className="mt-3 flex flex-1 flex-col justify-between">
-        <div className="relative">
-          <p
-            className="select-none text-[40px] font-semibold leading-none tracking-tight text-brand-text-primary"
-            style={{ opacity: 0.12, filter: "blur(8px)" }}
-          >
-            $4,872
-          </p>
-          <div className="absolute inset-0 flex items-center">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em]"
-              style={{
-                background: "rgba(96,165,250,0.10)",
-                border: "1px solid rgba(96,165,250,0.22)",
-                color: "#60a5fa",
-              }}
-            >
-              <svg
-                viewBox="0 0 16 16"
-                className="h-3 w-3 flex-shrink-0 fill-current"
-                style={{ opacity: 0.7 }}
-                aria-hidden="true"
-              >
-                <path d="M8 1a4 4 0 0 1 4 4v1h.5A1.5 1.5 0 0 1 14 7.5v6A1.5 1.5 0 0 1 12.5 15h-9A1.5 1.5 0 0 1 2 13.5v-6A1.5 1.5 0 0 1 3.5 6H4V5a4 4 0 0 1 4-4zm0 1.5A2.5 2.5 0 0 0 5.5 5v1h5V5A2.5 2.5 0 0 0 8 2.5z" />
-              </svg>
-              Coming soon
-            </span>
-          </div>
-        </div>
-        <p className="mt-4 text-[11px] leading-relaxed text-brand-text-muted">
-          Accurate estimates based on your actual income data.
-        </p>
-      </div>
-    </article>
-  );
-}
-
 // ── Formatters ────────────────────────────────────────────────────────────────
 
 function fmt(currency: boolean) {
@@ -323,6 +281,7 @@ const fmtSubs = fmt(false);
 export type DashboardKpiStripProps = {
   netRevenue: number | null;
   subscribers: number | null;
+  revenueIsEstimate?: boolean;
   earnScore: number | null;
   earnScoreStateLabel: string | null;
   revenueDeltaText?: string | null;
@@ -333,6 +292,7 @@ export type DashboardKpiStripProps = {
 export function DashboardKpiStrip({
   netRevenue,
   subscribers,
+  revenueIsEstimate = false,
   earnScore,
   earnScoreStateLabel,
   revenueDeltaText,
@@ -341,7 +301,7 @@ export function DashboardKpiStrip({
 }: DashboardKpiStripProps) {
   return (
     <section
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1.8fr_1fr_1fr_1fr]"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1.8fr_1fr_1fr]"
       data-testid="dashboard-kpi-strip"
     >
       <EarnScoreGauge
@@ -350,7 +310,7 @@ export function DashboardKpiStrip({
         loading={loading}
       />
       <MetricKpiCard
-        label="Net Revenue"
+        label={revenueIsEstimate ? "Estimated Revenue" : "Revenue"}
         value={fmtRevenue(netRevenue)}
         deltaText={revenueDeltaText}
         loading={loading}
@@ -363,7 +323,6 @@ export function DashboardKpiStrip({
         loading={loading}
         testId="dashboard-kpi-subscribers"
       />
-      <TaxComingSoonCard />
     </section>
   );
 }

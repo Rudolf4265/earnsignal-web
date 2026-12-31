@@ -266,6 +266,7 @@ function buildApiError(params: {
   let message = params.fallbackMessage;
   let code = params.status > 0 ? `HTTP_${params.status}` : "NETWORK_ERROR";
   let details: unknown = undefined;
+  let requestId = params.requestId;
 
   if (params.parsed && typeof params.parsed === "object") {
     const body = params.parsed as Record<string, unknown>;
@@ -287,6 +288,12 @@ function buildApiError(params: {
       code = nestedError.code;
     }
 
+    // The browser hides the x-request-id header unless the API exposes it, so the body's copy is the one support gets.
+    const bodyRequestId = body.request_id ?? nestedError?.request_id;
+    if (!requestId && typeof bodyRequestId === "string") {
+      requestId = bodyRequestId;
+    }
+
     details = body.details ?? body.error ?? body.errors;
 
     if ("__nonJsonText" in body || "__invalidJsonText" in body) {
@@ -298,7 +305,7 @@ function buildApiError(params: {
     status: params.status,
     code,
     message,
-    requestId: params.requestId,
+    requestId,
     details,
     operation: params.operation,
     path: params.path,

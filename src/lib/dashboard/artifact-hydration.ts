@@ -7,6 +7,7 @@ import {
   type ReportViewModel,
   type ReportWhatChangedViewModel,
 } from "../report/normalize-artifact-to-report-model";
+import { readBusinessHealth, readNarrativeGlance } from "../report/report-narrative";
 import { patchSparseArtifact, validateReportArtifactContract } from "../report/artifact-contract";
 
 export type DashboardRevenueTrendPoint = {
@@ -27,6 +28,10 @@ export type DashboardArtifactHydrationResult = {
     stabilityIndex: number | null;
     churnVelocity: number | null;
   };
+  /** The score the report itself shows. Null on reports made before it existed. */
+  businessHealth: { score: number; partial: boolean } | null;
+  /** True when the revenue is read from current pledges or prices, not recorded earnings. */
+  revenueIsEstimate: boolean;
   keySignals: string[];
   recommendedActions: string[];
   revenueDeltaText: string | null;
@@ -299,6 +304,7 @@ export function hydrateDashboardFromArtifact(artifact: unknown): DashboardArtifa
   const typedRecommendations = normalized.model.recommendations
     .map((recommendation: ReportRecommendationViewModel) => recommendation.description ?? recommendation.title)
     .filter(Boolean);
+  const businessHealth = readBusinessHealth(patched);
 
   return {
     contractValid: contract.valid,
@@ -313,6 +319,8 @@ export function hydrateDashboardFromArtifact(artifact: unknown): DashboardArtifa
       stabilityIndex: normalized.model.kpis.stabilityIndex,
       churnVelocity: normalized.model.kpis.churnVelocity,
     },
+    businessHealth: businessHealth ? { score: businessHealth.score, partial: businessHealth.partial } : null,
+    revenueIsEstimate: readNarrativeGlance(patched).revenueEstimateNote !== null,
     keySignals: typedKeySignals.length > 0 ? typedKeySignals : readSectionText(keySignalsSection),
     recommendedActions: typedRecommendations.length > 0 ? typedRecommendations : readSectionText(recommendationsSection),
     revenueDeltaText: buildMetricDeltaText(normalized.model.whatChanged, "latest_net_revenue", formatSignedPercent, { preferPercent: true }),

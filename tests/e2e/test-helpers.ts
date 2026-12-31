@@ -6,6 +6,7 @@ import entitlementsUnentitled from "./fixtures/entitlements.unentitled.json";
 import entitlementsSessionExpired from "./fixtures/entitlements.session_expired.json";
 import uploadProcessing from "./fixtures/upload.processing.json";
 import uploadReportReady from "./fixtures/upload.report_ready.json";
+import sourceManifest from "./fixtures/upload_wizard/source_manifest.json";
 import uploadValidationFailed from "./fixtures/upload.validation_failed.json";
 
 const APP_ROOT = path.resolve(__dirname, "../..");
@@ -172,6 +173,13 @@ export async function stubEntitlements(page: Page, fixture: EntitlementsFixtureN
   });
 }
 
+/** The supported sources. Without them the upload page pauses uploads. Call it after stubUnhandledApiRoutes. */
+export async function stubSourceManifest(page: Page) {
+  await page.route("**/v1/source-manifest", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(sourceManifest) });
+  });
+}
+
 export async function stubEntitlementsSessionExpired(page: Page) {
   await page.route("**/v1/entitlements", async (route) => {
     await route.fulfill({
@@ -245,3 +253,13 @@ export const uploadFixtures = {
   reportReady: uploadReportReady as ApiEnvelope,
   validationFailed: uploadValidationFailed as ApiEnvelope,
 };
+
+/** Drops the Patreon template this site serves. The page works out the platform itself. */
+export async function chooseUploadFile(page: Page) {
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "Patreon.csv",
+    mimeType: "text/csv",
+    buffer: readFileSync(path.join(APP_ROOT, "public/templates/earnsigma-patreon-template.csv")),
+  });
+  await expect(page.getByTestId("upload-detection-result")).toContainText("Patreon");
+}

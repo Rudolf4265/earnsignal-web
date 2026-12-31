@@ -31,7 +31,7 @@ export function DashboardMetricStrip({ revenueSnapshot, churnVelocity, coverageM
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="dashboard-metric-strip">
       <CompactTile
-        label="Net Revenue"
+        label="Revenue"
         value={revenueSnapshot.revenueDisplay}
         subtext={revenueSnapshot.revenueDeltaText ?? "Comparison appears after enough report history."}
       />

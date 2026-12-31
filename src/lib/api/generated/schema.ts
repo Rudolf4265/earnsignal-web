@@ -194,6 +194,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/benchmarks/aggregate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Trigger Benchmark Aggregation */
+        post: operations["admin_trigger_benchmark_aggregation_v1_admin_benchmarks_aggregate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/entitlements/search": {
         parameters: {
             query?: never;
@@ -203,6 +220,57 @@ export interface paths {
         };
         /** Admin Search Entitlements */
         get: operations["admin_search_entitlements_v1_admin_entitlements_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Feedback */
+        get: operations["list_feedback_v1_admin_feedback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/feedback/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Feedback Stats */
+        get: operations["feedback_stats_v1_admin_feedback_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/llm-quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Llm Quality */
+        get: operations["admin_llm_quality_v1_admin_llm_quality_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -235,26 +303,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Admin User Overview
-         * @description Compact admin dashboard metrics for the current admin-visible user scope.
-         *
-         *     classification_mode="overlap":
-         *     - Free/Report/Pro are current access-state totals from resolve_entitlements().
-         *     - Non-Paying is an overlapping business-quality count for active
-         *       admin/manual override access. For example, a comped Pro user counts in
-         *       both Pro and Non-Paying because their access tier is Pro but the access
-         *       did not come from self-serve paid commerce.
-         *
-         *     Historical trend precision follows available event timestamps:
-         *     - signups use Creator.created_at,
-         *     - Report upgrades use completed non-preview Report rows as the durable
-         *       report-ownership event,
-         *     - Pro upgrades use Stripe billing event/period/update timestamps,
-         *     - Non-Paying grants use current effective override creation timestamps.
-         *     Downgrade history is not event-sourced reliably, so it is intentionally
-         *     omitted and flagged in metadata.
-         */
+        /** Admin User Overview */
         get: operations["admin_user_overview_v1_admin_user_overview_get"];
         put?: never;
         post?: never;
@@ -400,6 +449,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/users/{creator_id}/metrics-classification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Update User Metrics Classification */
+        post: operations["admin_update_user_metrics_classification_v1_admin_users__creator_id__metrics_classification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users/{creator_id}/reports/latest": {
         parameters: {
             query?: never;
@@ -513,6 +579,23 @@ export interface paths {
         put?: never;
         /** Create Checkout Session Legacy */
         post: operations["create_checkout_session_legacy_v1_billing_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/checkout-session/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Checkout Session */
+        post: operations["verify_checkout_session_v1_billing_checkout_session_verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -879,6 +962,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Feedback */
+        post: operations["submit_feedback_v1_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/growth-report": {
         parameters: {
             query?: never;
@@ -886,25 +986,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Growth Report
-         * @description Return a Growth Report assembled from all available audience and content analytics sources.
-         *
-         *     Sources used:
-         *     - InstagramPerformanceMonthlyEntry (if uploaded)
-         *     - TikTokPerformanceMonthlyEntry (if uploaded)
-         *     - YouTubeChannelAnalyticsSnapshot (if uploaded)
-         *
-         *     Open to all authenticated users. ``entitlement_tier`` in the response is
-         *     ``"free" | "report" | "pro"`` — the frontend uses this to gate which sections
-         *     are rendered vs. shown as upgrade prompts.  Free users always receive the
-         *     snapshot, coverage summary, and what-unlocks-next sections; the full report
-         *     (audience signals, content performance, growth constraints, confidence note,
-         *     recommended actions) requires Report or Pro.
-         *
-         *     Not gated server-side so that Free users get a meaningful teaser experience
-         *     rather than a hard 403.
-         */
+        /** Get Growth Report */
         get: operations["get_growth_report_v1_growth_report_get"];
         put?: never;
         post?: never;
@@ -1125,17 +1207,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Patreon Snapshot
-         * @description Return the most recent Patreon Members Export snapshot analytics for the current creator.
-         *
-         *     This endpoint exposes snapshot-based metrics derived from an uploaded
-         *     ``patreon_members_export`` CSV.  Returned data is clearly labelled as
-         *     snapshot/estimate and includes explicit capability flags so clients can
-         *     render sections appropriately.
-         *
-         *     Returns 404 when no Patreon member snapshot has been ingested yet.
-         */
+        /** Get Patreon Snapshot */
         get: operations["get_patreon_snapshot_v1_patreon_snapshot_get"];
         put?: never;
         post?: never;
@@ -1177,6 +1249,42 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/profile/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Onboarding */
+        get: operations["get_onboarding_v1_profile_onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Onboarding */
+        patch: operations["patch_onboarding_v1_profile_onboarding_patch"];
+        trace?: never;
+    };
+    "/v1/profile/platform-payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Platform Payouts */
+        get: operations["get_platform_payouts_v1_profile_platform_payouts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Platform Payouts */
+        patch: operations["patch_platform_payouts_v1_profile_platform_payouts_patch"];
         trace?: never;
     };
     "/v1/reports": {
@@ -1265,6 +1373,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reports/{report_id}/name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Report Name */
+        patch: operations["patch_report_name_v1_reports__report_id__name_patch"];
+        trace?: never;
+    };
     "/v1/reports/{report_id}/rerun": {
         parameters: {
             query?: never;
@@ -1345,6 +1470,58 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/worksheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tax Worksheet */
+        get: operations["get_tax_worksheet_v1_tax_worksheet_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/worksheet.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tax Worksheet Pdf */
+        get: operations["get_tax_worksheet_pdf_v1_tax_worksheet_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tax/worksheet/inputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Tax Worksheet Inputs */
+        put: operations["put_tax_worksheet_inputs_v1_tax_worksheet_inputs_put"];
+        post?: never;
+        /** Delete Tax Worksheet Inputs */
+        delete: operations["delete_tax_worksheet_inputs_v1_tax_worksheet_inputs_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1546,14 +1723,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Clear Workspace Data
-         * @description Permanently clear all saved source data for this workspace.
-         *
-         *     Deletes all WorkspaceStagedSource rows and marks associated Upload records
-         *     inactive.  Report history, account, auth, and billing state are NOT affected.
-         *     This action is irreversible and must be triggered explicitly by the user.
-         */
+        /** Clear Workspace Data */
         post: operations["clear_workspace_data_v1_workspace_clear_data_post"];
         delete?: never;
         options?: never;
@@ -1578,238 +1748,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/workspace/source-connections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Source Connections
-         * @description List all source connections for the current workspace.
-         *
-         *     Returns real rows plus virtual placeholders for visible-but-unconnected
-         *     platforms.  Gate: CONNECTED_ACCOUNTS_FOUNDATION.
-         */
-        get: operations["list_source_connections_v1_workspace_source_connections_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{connection_id}/disconnect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Disconnect Connection
-         * @description Disconnect (revoke) a connected account.
-         *
-         *     Best-effort token revocation at the provider; errors are logged but
-         *     never raised.  Clears stored tokens and transitions to 'revoked'.
-         *
-         *     Idempotent: disconnecting an already-revoked connection is a no-op (200).
-         *
-         *     Gate: CONNECTED_ACCOUNTS_FOUNDATION.
-         */
-        post: operations["disconnect_connection_v1_workspace_source_connections__connection_id__disconnect_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{connection_id}/reconnect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reconnect Connection
-         * @description Initiate a re-auth flow for an existing connection.
-         *
-         *     Used when status == 'needs_reconnect', 'error', or 'revoked'.
-         *     Generates a new state token and returns a fresh authorization URL.
-         *
-         *     Gate: CONNECTED_ACCOUNTS_FOUNDATION.
-         */
-        post: operations["reconnect_connection_v1_workspace_source_connections__connection_id__reconnect_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{connection_id}/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Trigger Sync
-         * @description Manually trigger a data sync for a connected account.
-         *
-         *     Creates a sync job row (status=queued) and dispatches it to the sync
-         *     worker queue.  The job runs asynchronously — poll
-         *     ``GET /{connection_id}/sync-jobs/{job_id}`` for status.
-         *
-         *     Returns 409 if a sync is already in progress (queued or running) for this
-         *     connection.  Does NOT auto-run a combined report.
-         *
-         *     Gate: CONNECTED_ACCOUNTS_FOUNDATION + per-platform flag.
-         */
-        post: operations["trigger_sync_v1_workspace_source_connections__connection_id__sync_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{connection_id}/sync-jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Sync Jobs
-         * @description List sync jobs for a connection, newest first.  Gate: CONNECTED_ACCOUNTS_FOUNDATION.
-         */
-        get: operations["list_sync_jobs_v1_workspace_source_connections__connection_id__sync_jobs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{connection_id}/sync-jobs/{job_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Sync Job
-         * @description Get a specific sync job.  Gate: CONNECTED_ACCOUNTS_FOUNDATION.
-         */
-        get: operations["get_sync_job_v1_workspace_source_connections__connection_id__sync_jobs__job_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{connection_id}/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Validate Connection
-         * @description Validate that stored tokens are still accepted by the provider.
-         *
-         *     Updates ``last_validated_at``.  If the token is rejected, transitions
-         *     status to ``needs_reconnect``.
-         *
-         *     Raises 409 if the connection is not in 'connected' status.
-         *
-         *     Gate: CONNECTED_ACCOUNTS_FOUNDATION.
-         */
-        post: operations["validate_connection_v1_workspace_source_connections__connection_id__validate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{platform}/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Oauth Callback
-         * @description Handle the OAuth callback for *platform*.
-         *
-         *     1. Validate state against stored value (CSRF check).
-         *     2. Exchange code for tokens via the adapter.
-         *     3. Encrypt and persist tokens.
-         *     4. Resolve provider identity.
-         *     5. Transition connection to 'connected'.
-         *
-         *     On state mismatch → 400.
-         *     On adapter exchange failure → 502.
-         *
-         *     Gate: CONNECTED_ACCOUNTS_FOUNDATION + per-platform flag.
-         */
-        post: operations["oauth_callback_v1_workspace_source_connections__platform__callback_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workspace/source-connections/{platform}/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Connection
-         * @description Initiate an OAuth connection for *platform*.
-         *
-         *     Creates or reuses a connection row, generates a CSRF state token,
-         *     and returns the provider's authorization URL.
-         *
-         *     The client MUST redirect the user to ``authorization_url``.  After the
-         *     user authorises, the provider redirects to ``redirect_uri`` with
-         *     ``code`` and ``state`` query params which the client passes to
-         *     ``/{platform}/callback``.
-         *
-         *     Gate: CONNECTED_ACCOUNTS_FOUNDATION + per-platform flag.
-         */
-        post: operations["start_connection_v1_workspace_source_connections__platform__start_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/workspace/sources/{platform}": {
         parameters: {
             query?: never;
@@ -1820,17 +1758,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Remove Workspace Source */
+        delete: operations["remove_workspace_source_v1_workspace_sources__platform__delete"];
         options?: never;
         head?: never;
-        /**
-         * Update Workspace Source Selection
-         * @description Explicitly include or exclude a saved workspace source from future report runs.
-         *
-         *     Setting ``selected=false`` excludes the source without deleting it.  The preference
-         *     is remembered and used as the default for subsequent runs.  Re-uploading data for
-         *     an excluded source does NOT silently re-include it.
-         */
+        /** Update Workspace Source Selection */
         patch: operations["update_workspace_source_selection_v1_workspace_sources__platform__patch"];
         trace?: never;
     };
@@ -1841,17 +1773,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Youtube Channel Analytics
-         * @description Return the most recent YouTube Channel Analytics snapshot for the current creator.
-         *
-         *     This endpoint exposes metrics derived from an uploaded
-         *     ``youtube_channel_analytics_export`` CSV (YouTube Studio daily export).
-         *     Returned data is capability-flagged so clients can suppress unsupported
-         *     sections (e.g. revenue, geography) rather than rendering false zeros.
-         *
-         *     Returns 404 when no YouTube channel analytics have been ingested yet.
-         */
+        /** Get Youtube Channel Analytics */
         get: operations["get_youtube_channel_analytics_v1_youtube_channel_analytics_get"];
         put?: never;
         post?: never;
@@ -1868,16 +1790,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Youtube Membership
-         * @description Return the most recent YouTube Channel Memberships snapshot for the current creator.
-         *
-         *     This endpoint exposes metrics derived from an uploaded
-         *     ``youtube_membership_export`` CSV.  Capability flags indicate which
-         *     sections are supported vs. unavailable.
-         *
-         *     Returns 404 when no YouTube membership data has been ingested yet.
-         */
+        /** Get Youtube Membership */
         get: operations["get_youtube_membership_v1_youtube_membership_get"];
         put?: never;
         post?: never;
@@ -1945,6 +1858,33 @@ export interface components {
              */
             mode: "recent" | "search";
         };
+        /** AdminFeedbackListResponse */
+        AdminFeedbackListResponse: {
+            /** Items */
+            items: components["schemas"]["FeedbackItem"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** AdminFeedbackStatsResponse */
+        AdminFeedbackStatsResponse: {
+            /** Avg Rating */
+            avg_rating: number | null;
+            by_type: components["schemas"]["FeedbackByType"];
+            /** Rated Count */
+            rated_count: number;
+            /** Rating Distribution */
+            rating_distribution: {
+                [key: string]: number;
+            };
+            /** Top Platform Requests */
+            top_platform_requests: components["schemas"]["PlatformRequestCount"][];
+            /** Total Count */
+            total_count: number;
+        };
         /** AdminLatestReportSummary */
         AdminLatestReportSummary: {
             /** Created At */
@@ -1970,6 +1910,28 @@ export interface components {
             status: string | null;
             /** Upload Id */
             upload_id: string | null;
+        };
+        /** AdminLLMQualityResponse */
+        AdminLLMQualityResponse: {
+            all_time: components["schemas"]["LLMQualityWindow"];
+            last_7d: components["schemas"]["LLMQualityWindow"];
+            last_30d: components["schemas"]["LLMQualityWindow"];
+            /** Runs With Scores */
+            runs_with_scores: number;
+            /** Runs Without Scores */
+            runs_without_scores: number;
+            score_distribution: components["schemas"]["ScoreDistribution"];
+            /** Worst Runs */
+            worst_runs: components["schemas"]["LLMQualityWorstRun"][];
+        };
+        /** AdminMetricsClassificationRequest */
+        AdminMetricsClassificationRequest: {
+            /** Exclude From Admin Metrics */
+            exclude_from_admin_metrics?: boolean | null;
+            /** Is Test User */
+            is_test_user?: boolean | null;
+            /** Reason */
+            reason?: string | null;
         };
         /** AdminUserEntitlementResponse */
         AdminUserEntitlementResponse: {
@@ -2011,10 +1973,14 @@ export interface components {
             entitlement_source: string;
             /** Entitlement Status */
             entitlement_status: string;
+            /** Exclude From Admin Metrics */
+            exclude_from_admin_metrics: boolean;
             /** Is Archived */
             is_archived: boolean;
             /** Is Blocked */
             is_blocked: boolean;
+            /** Is Test User */
+            is_test_user: boolean;
             /** Last Updated At */
             last_updated_at: string | null;
             latest_report: components["schemas"]["AdminLatestReportSummary"];
@@ -2124,10 +2090,14 @@ export interface components {
             entitlement_source: string;
             /** Entitlement Status */
             entitlement_status: string;
+            /** Exclude From Admin Metrics */
+            exclude_from_admin_metrics: boolean;
             /** Is Archived */
             is_archived: boolean;
             /** Is Blocked */
             is_blocked: boolean;
+            /** Is Test User */
+            is_test_user: boolean;
             /** Last Report At */
             last_report_at: string | null;
             /** Last Report Status */
@@ -2154,6 +2124,21 @@ export interface components {
             archived: boolean;
             /** Reason */
             reason?: string | null;
+        };
+        /** BenchmarkAggregateResponse */
+        BenchmarkAggregateResponse: {
+            /** Cohorts Skipped Thin */
+            cohorts_skipped_thin: number;
+            /** Cohorts Written */
+            cohorts_written: number;
+            /** Dry Run */
+            dry_run: boolean;
+            /** Errors */
+            errors: number;
+            /** Period Label */
+            period_label: string;
+            /** Snapshots Processed */
+            snapshots_processed: number;
         };
         /** BillingPortalSessionResponse */
         BillingPortalSessionResponse: {
@@ -2198,21 +2183,8 @@ export interface components {
         };
         /** Body_post_dev_put_v1_uploads_dev_put__upload_id__post */
         Body_post_dev_put_v1_uploads_dev_put__upload_id__post: {
-            /**
-             * File
-             * Format: binary
-             */
+            /** File */
             file: string;
-        };
-        /** Body_reconnect_connection_v1_workspace_source_connections__connection_id__reconnect_post */
-        Body_reconnect_connection_v1_workspace_source_connections__connection_id__reconnect_post: {
-            /** Redirect Uri */
-            redirect_uri?: string | null;
-        };
-        /** Body_start_connection_v1_workspace_source_connections__platform__start_post */
-        Body_start_connection_v1_workspace_source_connections__platform__start_post: {
-            /** Redirect Uri */
-            redirect_uri?: string | null;
         };
         /** Body_validate_platform_csv_v1_validate__platform__post */
         Body_validate_platform_csv_v1_validate__platform__post: {
@@ -2220,6 +2192,25 @@ export interface components {
             file?: string | null;
             /** Url */
             url?: string | null;
+        };
+        /** CallbackRequest */
+        CallbackRequest: {
+            /** Callback Proof */
+            callback_proof: string;
+            /** Client Etag */
+            client_etag?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Object Key */
+            object_key: string;
+            /** Sha256 */
+            sha256?: string | null;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Success */
+            success: boolean;
+            /** Upload Id */
+            upload_id: string;
         };
         /** CallbackResponse */
         CallbackResponse: {
@@ -2255,57 +2246,26 @@ export interface components {
             /** Upload Status */
             upload_status?: string | null;
         };
-        /**
-         * CapabilityContractResponse
-         * @description Explicit pricing-tier capability contract.
-         *
-         *     These fields encode what each canonical tier guarantees structurally.
-         *     They are tier-level static values — not per-user dynamic state.
-         *     Use these to gate features based on tier contract, not plan label inference.
-         */
+        /** CapabilityContractResponse */
         CapabilityContractResponse: {
-            /**
-             * Can Access Monitoring
-             * @description Whether this tier includes recurring monitoring access.
-             */
+            /** Can Access Monitoring */
             can_access_monitoring: boolean;
-            /**
-             * Can Compare Reports
-             * @description Whether this tier permits cross-report comparison.
-             */
+            /** Can Compare Reports */
             can_compare_reports: boolean;
-            /**
-             * Can Use Full History Window
-             * @description Whether this tier permits the full unlimited history window.
-             */
+            /** Can Use Full History Window */
             can_use_full_history_window: boolean;
-            /**
-             * Can View Report History
-             * @description Whether this tier includes report history as a continuity capability.
-             */
+            /** Can View Report History */
             can_view_report_history: boolean;
-            /**
-             * Max Report Months
-             * @description Maximum months of report data for this tier. null means unlimited (Pro).
-             */
+            /** Max Report Months */
             max_report_months: number | null;
-            /**
-             * Report Mode Allowed
-             * @description Report cadence mode for this tier: 'none' | 'snapshot' | 'continuous'.
-             */
+            /** Report Mode Allowed */
             report_mode_allowed: string;
         };
         /** CheckoutRequest */
         CheckoutRequest: {
-            /**
-             * Plan
-             * @description Legacy checkout plan alias: report|pro|starter|plan_a|plan_b.
-             */
+            /** Plan */
             plan?: string | null;
-            /**
-             * Plan Tier
-             * @description Canonical checkout plan tier: report|pro.
-             */
+            /** Plan Tier */
             plan_tier?: string | null;
         };
         /** CheckoutSessionResponse */
@@ -2318,6 +2278,21 @@ export interface components {
             plan: string;
             /** Plan Tier */
             plan_tier: string;
+        };
+        /** CheckoutSessionVerifyRequest */
+        CheckoutSessionVerifyRequest: {
+            /** Session Id */
+            session_id: string;
+        };
+        /** CheckoutSessionVerifyResponse */
+        CheckoutSessionVerifyResponse: {
+            entitlements: components["schemas"]["EntitlementsResponse"];
+            /** Payment Status */
+            payment_status: string;
+            /** Processed */
+            processed: boolean;
+            /** Session Id */
+            session_id: string;
         };
         /** ClientCreate */
         ClientCreate: {
@@ -2393,43 +2368,6 @@ export interface components {
              */
             is_comped: boolean;
         };
-        /** CallbackRequest */
-        creator_optimizer__routers__source_connections__CallbackRequest: {
-            /**
-             * Code
-             * @description Authorization code from the provider.
-             */
-            code: string;
-            /**
-             * Redirect Uri
-             * @description Redirect URI used in the start request.
-             */
-            redirect_uri: string;
-            /**
-             * State
-             * @description State token returned by the provider.
-             */
-            state: string;
-        };
-        /** CallbackRequest */
-        creator_optimizer__schemas__uploads__CallbackRequest: {
-            /** Callback Proof */
-            callback_proof: string;
-            /** Client Etag */
-            client_etag?: string | null;
-            /** Error */
-            error?: string | null;
-            /** Object Key */
-            object_key: string;
-            /** Sha256 */
-            sha256?: string | null;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Success */
-            success: boolean;
-            /** Upload Id */
-            upload_id: string;
-        };
         /** CreatorTimeseriesResponse */
         CreatorTimeseriesResponse: {
             /** Creator Id */
@@ -2448,13 +2386,6 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
-        /** DisconnectResponse */
-        DisconnectResponse: {
-            /** Disconnected At */
-            disconnected_at: string;
-            /** Status */
-            status: string;
-        };
         /** EntitlementFeatures */
         EntitlementFeatures: {
             /** Downloads */
@@ -2466,180 +2397,139 @@ export interface components {
         };
         /** EntitlementsResponse */
         EntitlementsResponse: {
-            /**
-             * Access Granted
-             * @description Alias of is_active for admin/frontend consumers.
-             */
+            /** Access Granted */
             access_granted: boolean;
-            /**
-             * Access Reason Code
-             * @description Safe reason code when access comes from admin override.
-             */
+            /** Access Reason Code */
             access_reason_code?: string | null;
-            /**
-             * Billing Period End
-             * @description Billing period window end used for usage accounting.
-             */
+            /** Billing Period End */
             billing_period_end: string | null;
-            /**
-             * Billing Period Start
-             * @description Billing period window start used for usage accounting.
-             */
+            /** Billing Period Start */
             billing_period_start: string | null;
-            /**
-             * Billing Required
-             * @description Whether billing is currently required for paid access.
-             */
+            /** Billing Required */
             billing_required: boolean;
-            /**
-             * Can Access Admin Console
-             * @description Whether the creator can access the admin console. True only for founder/super-admin accounts.
-             */
+            /** Can Access Admin Console */
             can_access_admin_console: boolean;
-            /**
-             * Can Access Dashboard
-             * @description Whether dashboard access is allowed.
-             */
+            /** Can Access Dashboard */
             can_access_dashboard: boolean;
-            /**
-             * Can Access Dashboard Intelligence
-             * @description Whether dashboard intelligence surfaces are allowed.
-             */
+            /** Can Access Dashboard Intelligence */
             can_access_dashboard_intelligence: boolean;
-            /**
-             * Can Access Pro Comparisons Or Future Pro Features
-             * @description Whether recurring Pro-only comparison/future features are allowed.
-             */
+            /** Can Access Pro Comparisons Or Future Pro Features */
             can_access_pro_comparisons_or_future_pro_features: boolean;
-            /**
-             * Can Access Recurring Monitoring
-             * @description Whether recurring monitoring surfaces are allowed.
-             */
+            /** Can Access Recurring Monitoring */
             can_access_recurring_monitoring: boolean;
-            /**
-             * Can Download Owned Report
-             * @description Whether the creator can download an owned completed report.
-             */
+            /** Can Download Owned Report */
             can_download_owned_report: boolean;
-            /**
-             * Can Download Pdf
-             * @description Whether PDF artifact access is allowed.
-             */
+            /** Can Download Pdf */
             can_download_pdf: boolean;
-            /**
-             * Can Generate Paid Report
-             * @description Whether a paid report can be generated from current entitlement state.
-             */
+            /** Can Generate Paid Report */
             can_generate_paid_report: boolean;
-            /**
-             * Can Generate Report
-             * @description Whether report generation is allowed.
-             */
+            /** Can Generate Report */
             can_generate_report: boolean;
-            /**
-             * Can Manage Subscription
-             * @description True when the Stripe billing portal is applicable for this user.
-             */
+            /** Can Manage Subscription */
             can_manage_subscription: boolean;
-            /**
-             * Can Upload
-             * @description Whether uploads are allowed.
-             */
+            /** Can Upload */
             can_upload: boolean;
-            /**
-             * Can Validate Upload
-             * @description Whether upload validation is allowed.
-             */
+            /** Can Validate Upload */
             can_validate_upload: boolean;
-            /**
-             * Can View Owned Report
-             * @description Whether the creator can open an owned completed report.
-             */
+            /** Can View Owned Report */
             can_view_owned_report: boolean;
-            /**
-             * Can View Report History
-             * @description Whether report history/list access is allowed.
-             */
+            /** Can View Report History */
             can_view_report_history: boolean;
-            /**
-             * Can View Reports
-             * @description Whether report list/detail access is allowed.
-             */
+            /** Can View Reports */
             can_view_reports: boolean;
-            /** @description Explicit pricing-tier capability contract encoding the six new pricing-boundary fields. */
             capability_contract: components["schemas"]["CapabilityContractResponse"];
-            /**
-             * Effective Plan Tier
-             * @description Safe effective plan tier view used for access checks.
-             */
+            /** Effective Plan Tier */
             effective_plan_tier: string;
-            /**
-             * Entitled
-             * @description Legacy alias for is_active.
-             */
+            /** Entitled */
             entitled: boolean;
-            /**
-             * Entitlement Source
-             * @description Granular entitlement source: founder_override|admin_override|stripe_subscription|owned_report_purchase|trial|free_fallback.
-             */
+            /** Entitlement Source */
             entitlement_source: string;
-            /** @description Legacy feature alias block. */
             features: components["schemas"]["EntitlementFeatures"];
-            /**
-             * Is Active
-             * @description Canonical entitlement flag.
-             */
+            /** Is Active */
             is_active: boolean;
-            /**
-             * Is Admin Override
-             * @description True when access is from an admin/manual override (not founder, not Stripe).
-             */
+            /** Is Admin Override */
             is_admin_override: boolean;
-            /**
-             * Is Founder
-             * @description True when the creator's access comes from a founder-protected override.
-             */
+            /** Is Founder */
             is_founder: boolean;
-            /**
-             * Is Stripe Managed
-             * @description True when access is backed by an active Stripe subscription.
-             */
+            /** Is Stripe Managed */
             is_stripe_managed: boolean;
-            /**
-             * Monthly Report Limit
-             * @description Monthly report generation limit for current plan.
-             */
+            /** Monthly Report Limit */
             monthly_report_limit: number | null;
-            /**
-             * Plan
-             * @description Legacy alias for plan_tier.
-             */
+            /** Plan */
             plan: string;
-            /**
-             * Plan Tier
-             * @description Canonical semantic plan tier: free|report|pro.
-             */
+            /** Plan Tier */
             plan_tier: string;
-            /**
-             * Reports Generated This Period
-             * @description Report generations used in current period.
-             */
+            /** Reports Generated This Period */
             reports_generated_this_period: number;
-            /**
-             * Reports Remaining This Period
-             * @description Remaining report generations for current period.
-             */
+            /** Reports Remaining This Period */
             reports_remaining_this_period: number | null;
-            /**
-             * Source
-             * @description Entitlement source: admin_override/owned_report/stripe/trial/none.
-             */
+            /** Source */
             source: string;
-            /**
-             * Status
-             * @description Current canonical entitlement status.
-             */
+            /** Status */
             status: string;
+        };
+        /** FeedbackByType */
+        FeedbackByType: {
+            /**
+             * Build Screen
+             * @default 0
+             */
+            build_screen: number;
+            /**
+             * General
+             * @default 0
+             */
+            general: number;
+            /**
+             * Review
+             * @default 0
+             */
+            review: number;
+        };
+        /** FeedbackItem */
+        FeedbackItem: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Creator Id */
+            creator_id: string;
+            /** Feedback Type */
+            feedback_type: string;
+            /** Id */
+            id: string;
+            /** Message */
+            message: string | null;
+            /** Platform Requests */
+            platform_requests: string[] | null;
+            /** Rating */
+            rating: number | null;
+            /** Report Run Id */
+            report_run_id: string | null;
+        };
+        /** FeedbackSubmitRequest */
+        FeedbackSubmitRequest: {
+            /** Feedback Type */
+            feedback_type: string;
+            /** Message */
+            message?: string | null;
+            /** Platform Requests */
+            platform_requests?: string[] | null;
+            /** Rating */
+            rating?: number | null;
+            /** Report Run Id */
+            report_run_id?: string | null;
+        };
+        /** FeedbackSubmitResponse */
+        FeedbackSubmitResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
         };
         /** GrantAccessByEmailRequest */
         GrantAccessByEmailRequest: {
@@ -2729,6 +2619,32 @@ export interface components {
              */
             status: "queued" | "processing" | "failed" | "completed";
         };
+        /** LLMQualityWindow */
+        LLMQualityWindow: {
+            /** Avg Actionability */
+            avg_actionability: number | null;
+            /** Avg Composite */
+            avg_composite: number | null;
+            /** Avg Grounding */
+            avg_grounding: number | null;
+            /** Avg Specificity */
+            avg_specificity: number | null;
+            /** Run Count */
+            run_count: number;
+        };
+        /** LLMQualityWorstRun */
+        LLMQualityWorstRun: {
+            /** Composite */
+            composite: number | null;
+            /** Creator Id */
+            creator_id: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Grounding */
+            grounding: number | null;
+            /** Run Id */
+            run_id: string;
+        };
         /** MappingsTestRequest */
         MappingsTestRequest: {
             /** Data Type */
@@ -2764,11 +2680,46 @@ export interface components {
             /** Schema Version */
             schema_version: string;
         };
+        /** OnboardingState */
+        OnboardingState: {
+            /** Onboarding Completed */
+            onboarding_completed: boolean;
+            /** Platform Preferences */
+            platform_preferences: string[] | null;
+        };
+        /** OnboardingUpdate */
+        OnboardingUpdate: {
+            /** Onboarding Completed */
+            onboarding_completed?: boolean | null;
+            /** Platform Preferences */
+            platform_preferences?: string[] | null;
+        };
         /**
          * Platform
          * @enum {string}
          */
         Platform: "patreon" | "substack" | "youtube" | "instagram" | "onlyfans" | "tiktok";
+        /** PlatformPayoutsState */
+        PlatformPayoutsState: {
+            /** Platform Payouts */
+            platform_payouts: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** PlatformPayoutsUpdate */
+        PlatformPayoutsUpdate: {
+            /** Platform Payouts */
+            platform_payouts?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** PlatformRequestCount */
+        PlatformRequestCount: {
+            /** Count */
+            count: number;
+            /** Platform */
+            platform: string;
+        };
         /** PresignRequest */
         PresignRequest: {
             /** Checksum */
@@ -2885,6 +2836,8 @@ export interface components {
             /** Report Id */
             report_id: string;
             report_truth?: components["schemas"]["ReportTruthSummary"] | null;
+            /** Run Name */
+            run_name?: string | null;
             /** Schema Version */
             schema_version: string;
             /**
@@ -2957,6 +2910,8 @@ export interface components {
             /** Report Run Id */
             report_run_id: string;
             report_truth?: components["schemas"]["ReportTruthSummary"] | null;
+            /** Run Name */
+            run_name?: string | null;
             /** Schema Version */
             schema_version?: string | null;
             /**
@@ -3118,6 +3073,17 @@ export interface components {
             /** Reason Code */
             reason_code: string;
         };
+        /** ScoreDistribution */
+        ScoreDistribution: {
+            /** Excellent */
+            excellent: number;
+            /** Fair */
+            fair: number;
+            /** Good */
+            good: number;
+            /** Poor */
+            poor: number;
+        };
         /** SeriesPoint */
         SeriesPoint: {
             /** Charges Count */
@@ -3194,32 +3160,6 @@ export interface components {
              * @default 1
              */
             version: number;
-        };
-        /** StartConnectionResponse */
-        StartConnectionResponse: {
-            /** Authorization Url */
-            authorization_url: string;
-            /** Connection Id */
-            connection_id: string;
-            /** Platform */
-            platform: string;
-            /** State */
-            state: string;
-        };
-        /** TriggerSyncResponse */
-        TriggerSyncResponse: {
-            /** Connection Id */
-            connection_id: string;
-            /** Created At */
-            created_at: string;
-            /** Job Id */
-            job_id: string;
-            /** Job Status */
-            job_status: string;
-            /** Platform */
-            platform: string;
-            /** Trigger Type */
-            trigger_type: string;
         };
         /** UploadStatusResponse */
         UploadStatusResponse: {
@@ -3337,15 +3277,6 @@ export interface components {
             /** R2 Key */
             r2_key: string;
         };
-        /** ValidateResponse */
-        ValidateResponse: {
-            /** Last Validated At */
-            last_validated_at: string;
-            /** Status */
-            status: string;
-            /** Valid */
-            valid: boolean;
-        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -3359,10 +3290,27 @@ export interface components {
             /** Error Type */
             type: string;
         };
-        /**
-         * WorkspaceClearDataResponse
-         * @description Response for POST /v1/workspace/clear-data.
-         */
+        /** WorksheetInputsBody */
+        WorksheetInputsBody: {
+            /** Expenses Amount */
+            expenses_amount?: number | string | null;
+            /** Expenses Share */
+            expenses_share?: number | string | null;
+            /**
+             * Fill Unknown Months
+             * @default false
+             */
+            fill_unknown_months: boolean;
+            /** Income Tax Rate */
+            income_tax_rate?: number | string | null;
+            /** Other Income To Date */
+            other_income_to_date?: number | string | null;
+            /** Us Taxpayer */
+            us_taxpayer: boolean;
+            /** Year To Date Income */
+            year_to_date_income?: number | string | null;
+        };
+        /** WorkspaceClearDataResponse */
         WorkspaceClearDataResponse: {
             /** Cleared */
             cleared: boolean;
@@ -3416,6 +3364,10 @@ export interface components {
         };
         /** WorkspaceDataSourcesResponse */
         WorkspaceDataSourcesResponse: {
+            /** Additional Income */
+            additional_income?: {
+                [key: string]: unknown;
+            } | null;
             /** Blocking Reason */
             blocking_reason?: string | null;
             /**
@@ -3480,35 +3432,16 @@ export interface components {
              */
             status: "queued" | "running" | "complete" | "failed";
         };
-        /**
-         * WorkspaceRunReportRequest
-         * @description Optional body for POST /v1/reports/run.
-         *
-         *     When ``selected_platforms`` is provided the run uses exactly those platforms
-         *     (which must all have a ready saved source) and persists the selection as the
-         *     new default for future runs.  When omitted the stored per-source
-         *     ``included_in_next_report`` preference is used unchanged.
-         *
-         *     When ``analysis_months`` is provided the run includes only the trailing N
-         *     calendar months from the union of available data.  Report tier allows 1–3;
-         *     Pro tier allows any value within available history.  When omitted the run
-         *     uses all available data, which is rejected for Report-tier creators whose
-         *     staged data spans more than 3 months (use ``analysis_months`` to select a
-         *     window, or upgrade to Pro).
-         */
+        /** WorkspaceRunReportRequest */
         WorkspaceRunReportRequest: {
-            /**
-             * Analysis Months
-             * @description Trailing months of data to analyse. Report tier: max 3. Pro tier: unlimited within available history.
-             */
+            /** Analysis Months */
             analysis_months?: number | null;
+            /** Confirmed Currency */
+            confirmed_currency?: "USD" | null;
             /** Selected Platforms */
             selected_platforms?: string[] | null;
         };
-        /**
-         * WorkspaceSourceSelectionRequest
-         * @description Body for PATCH /v1/workspace/sources/{platform} — update inclusion preference.
-         */
+        /** WorkspaceSourceSelectionRequest */
         WorkspaceSourceSelectionRequest: {
             /** Selected */
             selected: boolean;
@@ -3531,7 +3464,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3551,7 +3483,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3573,7 +3504,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3582,7 +3512,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3604,7 +3533,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3613,7 +3541,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3635,7 +3562,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3644,7 +3570,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3666,7 +3591,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3675,7 +3599,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3697,7 +3620,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3706,7 +3628,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3728,7 +3649,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3737,7 +3657,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3759,7 +3678,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3768,7 +3686,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3791,7 +3708,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3802,7 +3718,6 @@ export interface operations {
                     }[];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3816,7 +3731,7 @@ export interface operations {
     queue_health_internal_queue_health_get: {
         parameters: {
             query?: {
-                worker_name?: string;
+                worker_name?: string | null;
             };
             header?: {
                 INTERNAL_HEALTH_TOKEN?: string | null;
@@ -3827,7 +3742,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3838,7 +3752,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3862,7 +3775,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3871,7 +3783,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3891,7 +3802,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3915,7 +3825,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3924,7 +3833,38 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_trigger_benchmark_aggregation_v1_admin_benchmarks_aggregate_post: {
+        parameters: {
+            query?: {
+                dry_run?: boolean;
+            };
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BenchmarkAggregateResponse"];
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3940,6 +3880,7 @@ export interface operations {
             query?: {
                 email?: string | null;
                 include_archived?: boolean;
+                include_test_users?: boolean;
                 limit?: number;
                 query?: string | null;
             };
@@ -3952,7 +3893,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3961,7 +3901,105 @@ export interface operations {
                     "application/json": components["schemas"]["AdminEntitlementSearchResponse"];
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_feedback_v1_admin_feedback_get: {
+        parameters: {
+            query?: {
+                feedback_type?: string | null;
+                max_rating?: number | null;
+                min_rating?: number | null;
+                page?: number;
+                page_size?: number;
+                since?: string | null;
+            };
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedbackListResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    feedback_stats_v1_admin_feedback_stats_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+            };
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeedbackStatsResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_llm_quality_v1_admin_llm_quality_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLLMQualityResponse"];
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3984,7 +4022,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3993,7 +4030,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4008,6 +4044,7 @@ export interface operations {
         parameters: {
             query?: {
                 include_archived?: boolean;
+                include_test_users?: boolean;
                 window?: "24h" | "7d" | "30d";
             };
             header?: {
@@ -4019,7 +4056,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4028,7 +4064,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserOverviewResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4044,6 +4079,7 @@ export interface operations {
             query?: {
                 cursor?: string | null;
                 include_archived?: boolean;
+                include_test_users?: boolean;
                 limit?: number;
                 query?: string | null;
             };
@@ -4056,7 +4092,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4065,7 +4100,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserListResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4094,7 +4128,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4103,7 +4136,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserEntitlementResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4132,7 +4164,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4141,7 +4172,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4170,7 +4200,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4179,7 +4208,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4208,7 +4236,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4217,7 +4244,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserEntitlementResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4242,7 +4268,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4251,7 +4276,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserEntitlementResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4280,7 +4304,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4289,7 +4312,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserEntitlementResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4314,7 +4336,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4323,7 +4344,42 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_update_user_metrics_classification_v1_admin_users__creator_id__metrics_classification_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path: {
+                creator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminMetricsClassificationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserEntitlementResponse"];
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4348,7 +4404,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4357,7 +4412,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4386,7 +4440,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4395,7 +4448,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserEntitlementResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4420,7 +4472,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4429,7 +4480,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4456,7 +4506,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4465,7 +4514,6 @@ export interface operations {
                     "application/json": components["schemas"]["AdminUserEntitlementResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4488,7 +4536,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4497,7 +4544,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4519,7 +4565,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4530,7 +4575,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4557,7 +4601,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4566,7 +4609,40 @@ export interface operations {
                     "application/json": components["schemas"]["CheckoutSessionResponse"];
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_checkout_session_v1_billing_checkout_session_verify_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutSessionVerifyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutSessionVerifyResponse"];
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4593,7 +4669,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4602,7 +4677,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4629,7 +4703,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4638,7 +4711,6 @@ export interface operations {
                     "application/json": components["schemas"]["CheckoutSessionResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4661,7 +4733,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4670,7 +4741,6 @@ export interface operations {
                     "application/json": components["schemas"]["BillingPortalSessionResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4693,7 +4763,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4702,7 +4771,6 @@ export interface operations {
                     "application/json": components["schemas"]["BillingStatusResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4724,7 +4792,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4733,7 +4800,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4755,7 +4821,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4764,7 +4829,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4784,7 +4848,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4811,7 +4874,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4820,7 +4882,6 @@ export interface operations {
                     "application/json": components["schemas"]["CheckoutSessionResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4846,7 +4907,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4855,7 +4915,6 @@ export interface operations {
                     "application/json": components["schemas"]["ClientOut"][];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4882,7 +4941,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4891,7 +4949,6 @@ export interface operations {
                     "application/json": components["schemas"]["ClientOut"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4916,7 +4973,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4925,7 +4981,6 @@ export interface operations {
                     "application/json": components["schemas"]["ClientOut"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4950,7 +5005,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4961,7 +5015,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4990,7 +5043,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4999,7 +5051,6 @@ export interface operations {
                     "application/json": components["schemas"]["ClientOut"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5024,7 +5075,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5033,7 +5083,6 @@ export interface operations {
                     "application/json": components["schemas"]["CreatorTimeseriesResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5056,7 +5105,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5065,7 +5113,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5088,7 +5135,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5099,7 +5145,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5124,7 +5169,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5135,7 +5179,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5155,7 +5198,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5182,7 +5224,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5193,7 +5234,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5216,7 +5256,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5227,7 +5266,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5249,7 +5287,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5258,7 +5295,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5287,7 +5323,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5296,7 +5331,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5321,7 +5355,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5330,7 +5363,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5353,7 +5385,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5362,7 +5393,40 @@ export interface operations {
                     "application/json": components["schemas"]["EntitlementsResponse"];
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_feedback_v1_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackSubmitRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackSubmitResponse"];
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5385,7 +5449,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5394,7 +5457,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5419,7 +5481,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5428,7 +5489,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5456,7 +5516,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5465,7 +5524,6 @@ export interface operations {
                     "application/json": components["schemas"]["IngestionCreateResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5494,7 +5552,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -5503,7 +5560,6 @@ export interface operations {
                     "application/json": components["schemas"]["IngestionCompleteResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5528,7 +5584,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5537,7 +5592,6 @@ export interface operations {
                     "application/json": components["schemas"]["IngestionStatusResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5560,7 +5614,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5571,7 +5624,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5596,7 +5648,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5605,7 +5656,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5628,7 +5678,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5637,7 +5686,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5662,7 +5710,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5671,7 +5718,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5698,7 +5744,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5709,7 +5754,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5732,7 +5776,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5741,7 +5784,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5770,7 +5812,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5779,7 +5820,6 @@ export interface operations {
                     "application/json": components["schemas"]["NormalizeResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5804,7 +5844,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5815,7 +5854,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5838,7 +5876,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5847,7 +5884,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5867,7 +5903,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5889,13 +5924,140 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_onboarding_v1_profile_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_onboarding_v1_profile_onboarding_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_platform_payouts_v1_profile_platform_payouts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPayoutsState"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_platform_payouts_v1_profile_platform_payouts_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformPayoutsUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPayoutsState"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5915,7 +6077,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5924,7 +6085,6 @@ export interface operations {
                     "application/json": components["schemas"]["ReportListResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5951,7 +6111,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5960,7 +6119,6 @@ export interface operations {
                     "application/json": components["schemas"]["ReportCreateResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5985,7 +6143,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5994,7 +6151,6 @@ export interface operations {
                     "application/json": components["schemas"]["ReportDetailResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6019,7 +6175,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6028,7 +6183,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6053,7 +6207,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6062,7 +6215,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6091,7 +6243,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6100,7 +6251,44 @@ export interface operations {
                     "application/json": components["schemas"]["ReportFeedbackResponse"];
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_report_name_v1_reports__report_id__name_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6125,7 +6313,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6134,7 +6321,6 @@ export interface operations {
                     "application/json": components["schemas"]["ReportCreateResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6159,7 +6345,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6168,7 +6353,6 @@ export interface operations {
                     "application/json": components["schemas"]["ReportStatusResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6195,7 +6379,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6204,7 +6387,6 @@ export interface operations {
                     "application/json": components["schemas"]["WorkspaceReportRunResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6224,7 +6406,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6249,7 +6430,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6258,7 +6438,136 @@ export interface operations {
                     "application/json": components["schemas"]["SourceManifestResponse"];
                 };
             };
-            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tax_worksheet_v1_tax_worksheet_get: {
+        parameters: {
+            query?: {
+                report_id?: string | null;
+            };
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tax_worksheet_pdf_v1_tax_worksheet_pdf_get: {
+        parameters: {
+            query?: {
+                report_id?: string | null;
+            };
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_tax_worksheet_inputs_v1_tax_worksheet_inputs_put: {
+        parameters: {
+            query?: {
+                report_id?: string | null;
+            };
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorksheetInputsBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_tax_worksheet_inputs_v1_tax_worksheet_inputs_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+                "x-dev-creator-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6280,7 +6589,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6289,7 +6597,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6314,7 +6621,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6323,7 +6629,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6348,7 +6653,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6357,7 +6661,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6382,7 +6685,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6391,7 +6693,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6416,7 +6717,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6425,7 +6725,6 @@ export interface operations {
                     "application/json": components["schemas"]["UploadStatusResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6449,11 +6748,10 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["creator_optimizer__schemas__uploads__CallbackRequest"];
+                "application/json": components["schemas"]["CallbackRequest"];
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6462,7 +6760,6 @@ export interface operations {
                     "application/json": components["schemas"]["CallbackResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6492,7 +6789,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6501,7 +6797,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6524,7 +6819,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6533,7 +6827,6 @@ export interface operations {
                     "application/json": components["schemas"]["UploadStatusResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6561,7 +6854,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6570,7 +6862,6 @@ export interface operations {
                     "application/json": components["schemas"]["PresignResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6593,7 +6884,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6602,7 +6892,6 @@ export interface operations {
                     "application/json": components["schemas"]["UploadSupportMatrixResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6631,7 +6920,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6640,7 +6928,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6663,7 +6950,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6672,7 +6958,6 @@ export interface operations {
                     "application/json": components["schemas"]["WorkspaceClearDataResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6695,7 +6980,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6704,7 +6988,6 @@ export interface operations {
                     "application/json": components["schemas"]["WorkspaceDataSourcesResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6715,248 +6998,7 @@ export interface operations {
             };
         };
     };
-    list_source_connections_v1_workspace_source_connections_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    disconnect_connection_v1_workspace_source_connections__connection_id__disconnect_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DisconnectResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reconnect_connection_v1_workspace_source_connections__connection_id__reconnect_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Body_reconnect_connection_v1_workspace_source_connections__connection_id__reconnect_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartConnectionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    trigger_sync_v1_workspace_source_connections__connection_id__sync_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TriggerSyncResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_sync_jobs_v1_workspace_source_connections__connection_id__sync_jobs_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_sync_job_v1_workspace_source_connections__connection_id__sync_jobs__job_id__get: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                connection_id: string;
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    validate_connection_v1_workspace_source_connections__connection_id__validate_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                connection_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    oauth_callback_v1_workspace_source_connections__platform__callback_post: {
+    remove_workspace_source_v1_workspace_sources__platform__delete: {
         parameters: {
             query?: never;
             header?: {
@@ -6968,61 +7010,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["creator_optimizer__routers__source_connections__CallbackRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["WorkspaceDataSourcesResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_connection_v1_workspace_source_connections__platform__start_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string;
-                "x-dev-creator-id"?: string | null;
-            };
-            path: {
-                /** @description Platform identifier (patreon, youtube, …) */
-                platform: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["Body_start_connection_v1_workspace_source_connections__platform__start_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartConnectionResponse"];
-                };
-            };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7051,7 +7048,6 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7060,7 +7056,6 @@ export interface operations {
                     "application/json": components["schemas"]["WorkspaceDataSourcesResponse"];
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7083,7 +7078,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7092,7 +7086,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7115,7 +7108,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7124,7 +7116,6 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;

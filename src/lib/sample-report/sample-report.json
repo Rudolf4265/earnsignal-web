@@ -59,14 +59,14 @@
       "window_total": 2500.0
     },
     "business_health": {
-      "band": "solid",
+      "band": null,
       "components": [
         {
           "key": "retention",
           "label": "Retention",
-          "measured": true,
-          "score": 49,
-          "value_label": "8.6% of Patreon's paying members lost a month",
+          "measured": false,
+          "score": null,
+          "value_label": "Not measured: this upload does not show members and cancellations for each month",
           "weight": 30
         },
         {
@@ -110,17 +110,20 @@
           "weight": 8
         }
       ],
-      "confidence": "medium",
+      "confidence": "low",
       "not_measured": [
+        "Retention",
         "Growth",
         "Consistency"
       ],
-      "not_measured_note": "Not measured, and not counted in the score: Growth (needs reports three months apart); Consistency (this upload has no month-by-month revenue). Brand deals and other income are shown separately and are not part of this score.",
+      "not_measured_note": "Not measured, and not counted in the score: Retention (this upload does not show members and cancellations for each month); Growth (needs reports three months apart); Consistency (this upload has no month-by-month revenue). Brand deals and other income are shown separately and are not part of this score.",
       "not_scored_reason": null,
-      "score": 70,
+      "partial": true,
+      "partial_note": "This is a partial score. Retention, its heaviest part, is not measured in this upload, so it does not rate the business as a whole and cannot be compared with a score that includes retention.",
+      "score": 83,
       "strongest": "recurring_share",
-      "version": "bh-1",
-      "weakest": "retention"
+      "version": "bh-2",
+      "weakest": "platform_balance"
     },
     "metric_snapshot": {
       "active_subscribers": 832,
@@ -132,7 +135,7 @@
         {
           "detail": "Keep it 3 sentences or fewer.",
           "timeframe": "This week",
-          "title": "This week, export your declined patron list from Patreon and send a personal re-engagement email — acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer."
+          "title": "This week, export your declined patron list from Patreon and send a personal email: say their payment did not go through and link to where they can update their payment method."
         },
         {
           "detail": "Your next report will show how revenue and subscribers changed since this one.",
@@ -150,70 +153,72 @@
           "title": "Brand deals brought in $2,500 over the last six months."
         },
         {
-          "detail": "That is inside the typical 5-10% range. 41 patrons currently have a declined payment.",
-          "title": "Patreon loses 8.6% of its paying members a month."
+          "detail": "A declined payment is not a cancellation: the payment did not go through. Monthly churn is not measured in this upload.",
+          "title": "41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026."
         },
         {
           "detail": "That is 63% of all declined payments, in a tier that brings in 21% of tier income.",
-          "title": "26 of your 41 declined patrons are in the Supporter tier."
+          "title": "26 of your 41 declined payments are in the Supporter tier."
         },
         {
           "detail": "It is your largest tier by income, at 33% of tier income.",
           "title": "The Pro tier brings in $1,700 a month from 68 members."
         }
       ],
-      "headline": "You earn $8,344 a month from 832 paid subscribers across Patreon and Substack.",
+      "headline": "You earn an estimated $8,344 a month from 832 paid subscribers across Patreon and Substack.",
       "key_points": [
         "62% of your subscription income comes from Patreon.",
         "Brand deals brought in $2,500 over the last six months.",
-        "Patreon loses 8.6% of its paying members a month."
+        "41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026."
       ],
       "opportunities": [
         {
-          "detail": "If a win-back email recovered 15-20% of them (a working assumption, not a guarantee), that would be 6–8 patrons, roughly $53–$71/month. It needs no new audience.",
+          "detail": "If a payment reminder fixed 15-20% of them (a working assumption, not a guarantee), that would be 6–8 patrons, roughly $53–$71/month. It needs no new audience.",
           "estimated_value": "",
           "timeframe": "This week",
-          "title": "41 declined Patreon patrons (avg pledge ~$8.83) — these are people who chose to support you and lapsed, not people who never signed up."
+          "title": "41 Patreon patrons have a declined payment (avg pledge ~$8.83). The payment did not go through; that is not the same as cancelling."
         }
       ],
-      "risks": [
-        "Retention: 8.6% of Patreon's paying members lost a month."
-      ],
+      "risks": [],
       "status": "fallback",
       "strengths": [
         "Recurring income: 100% of platform income is subscription-based.",
         "Payer and tier balance: largest tier (Pro) brings in 33% of tier income."
       ],
       "summary": [
-        "You earn $8,344 a month from 832 paid subscribers. Patreon brings in 62% of that and Substack the rest. Brand deals add an average of $417 a month over the last six months (Jul 2026 to Dec 2026). Nothing was paid in 2 of those 6 months. Your Business Health score is 70 out of 100, which is solid: strongest on recurring income and weakest on retention.",
-        "Patreon loses 8.6% of its paying members a month. That is inside the typical 5-10% range. 41 patrons currently have a declined payment.",
-        "This week, export your declined patron list from Patreon and send a personal re-engagement email — acknowledge the lapse, offer a payment method update link, and if you have one, a short-term reduced offer."
+        "You earn an estimated $8,344 a month from 832 paid subscribers, before platform fees. Patreon brings in 62% of that and Substack the rest. Brand deals add an average of $417 a month over the last six months (Jul 2026 to Dec 2026). Nothing was paid in 2 of those 6 months. Your partial Business Health score, which leaves out retention because it is not measured, is 83 out of 100: strongest on recurring income and weakest on platform balance.",
+        "41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026. A declined payment is not a cancellation: the payment did not go through. Monthly churn is not measured in this upload.",
+        "This week, export your declined patron list from Patreon and send a personal email: say their payment did not go through and link to where they can update their payment method."
       ],
       "version": "narrative-1"
     },
+    "revenue_note": "Revenue here is an estimate from what your members have pledged or are priced at, before platform fees, refunds and failed payments. It is not the amount paid out to you.",
     "risk_labels": {
-      "churn": "moderate",
-      "churn_platform": "patreon",
+      "churn": null,
       "platform_concentration": "low"
     },
     "sections": {
       "outlook": {
         "churn_outlook": {
           "analysis_mode": "full",
-          "availability": "limited",
-          "confidence": 0.65,
+          "availability": "unavailable",
+          "confidence": 0.4,
           "confidence_adjusted": true,
           "data_quality_level": "full",
-          "evidence_strength": "moderate",
-          "explanation": "Patreon loses 8.6% of its paying members a month, which is moderate: inside the typical 5-10% range.",
-          "insufficient_reason": null,
-          "level": "medium",
+          "evidence_strength": "none",
+          "explanation": "Churn is not measured: this upload does not show members and cancellations for each month. 41 of your 475 paid Patreon members (8.6%) had a declined payment in the export you uploaded on 15 Dec 2026. A declined payment is not a cancellation.",
+          "insufficient_reason": "native_member_export_snapshot_history",
+          "level": "unknown",
           "reason_codes": [
+            "native_member_export_snapshot_history",
+            "churn_rate_unavailable",
+            "data_quality_full",
+            "analysis_mode_full",
             "confidence_medium",
-            "churn_risk_dampened"
+            "churn_risk_unavailable"
           ],
-          "score_0_100": 35,
-          "score_before_adjustment": 9
+          "score_0_100": null,
+          "score_before_adjustment": null
         },
         "platform_risk_outlook": {
           "analysis_mode": "full",

@@ -537,7 +537,7 @@ function buildExecutiveSummary(input: {
   const fallback: string[] = [];
   fallback.push(...typedHighlights);
   if (input.netRevenue !== null) {
-    fallback.push(`Net revenue in this report is ${formatCurrency(input.netRevenue)}.`);
+    fallback.push(`Revenue in this report is ${formatCurrency(input.netRevenue)}.`);
   }
   if (input.stabilityIndex !== null) {
     fallback.push(`Creator stability is ${formatScore(input.stabilityIndex)} based on current report signals.`);
@@ -1220,7 +1220,7 @@ function buildReportDetailPresentationModel(input: BuildReportDetailPresentation
   const heroMetrics: ReportDetailPresentationMetric[] = [
     createMetric({
       id: "net_revenue",
-      label: "Net Revenue",
+      label: "Revenue",
       value: formatRevenueDisplay(kpis.netRevenue, netRevenueTruth),
       truth: netRevenueTruth,
       source: netRevenueTruth?.source ?? null,

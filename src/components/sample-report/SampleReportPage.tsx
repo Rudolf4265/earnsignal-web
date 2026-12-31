@@ -61,9 +61,12 @@ export function SampleReportPage() {
           <div className={cn(CARD_CLASS, "mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4")}>
             <Fact label={`Subscription income, ${R.periodLabel}`} value={R.monthlyIncome} />
             <Fact label="Paid subscribers" value={R.paidSubscribers} />
-            <Fact label="Business Health" value={R.health.scoreLabel} />
+            <Fact label={R.health.title} value={R.health.scoreLabel} />
             <Fact label="Growth" value={R.glance.growthLabel} />
           </div>
+          {R.glance.revenueEstimateNote ? (
+            <p className="mt-4 max-w-3xl text-xs leading-relaxed text-brand-text-muted">{R.glance.revenueEstimateNote}</p>
+          ) : null}
         </Container>
       </section>
 

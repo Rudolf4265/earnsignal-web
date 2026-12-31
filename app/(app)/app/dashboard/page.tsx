@@ -516,8 +516,15 @@ export default function DashboardPage() {
       <DashboardKpiStrip
         netRevenue={kpis.netRevenue}
         subscribers={kpis.subscribers}
-        earnScore={earnDashboardModel.creatorHealth.score}
-        earnScoreStateLabel={earnDashboardModel.creatorHealth.stateLabel}
+        revenueIsEstimate={state.latestArtifact?.revenueIsEstimate ?? false}
+        earnScore={state.latestArtifact?.businessHealth?.score ?? earnDashboardModel.creatorHealth.score}
+        earnScoreStateLabel={
+          state.latestArtifact?.businessHealth
+            ? state.latestArtifact.businessHealth.partial
+              ? "Partial score"
+              : null
+            : earnDashboardModel.creatorHealth.stateLabel
+        }
         revenueDeltaText={state.latestArtifact?.revenueDeltaText}
         subscriberDeltaText={state.latestArtifact?.subscriberDeltaText}
         loading={state.loading}

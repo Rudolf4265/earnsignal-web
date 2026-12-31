@@ -142,7 +142,7 @@ test.describe("Dashboard layout redesign", () => {
     });
 
     await page.goto("/app/dashboard");
-    await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("Net Revenue");
+    await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("Revenue");
     await expect(page.getByTestId("dashboard-kpi-revenue")).toContainText("$215,000");
     await expect(page.getByTestId("dashboard-kpi-subscribers")).toContainText("Paid Subscribers");
     await expect(page.getByTestId("dashboard-kpi-subscribers")).toContainText("12,150");

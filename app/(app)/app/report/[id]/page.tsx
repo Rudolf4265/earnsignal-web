@@ -1772,7 +1772,7 @@ export default function ReportPage() {
                     ? [
                         // No revenue found is said, not shown as "$0".
                         {
-                          label: "Revenue",
+                          label: narrativeModel.glance.revenueEstimateNote ? "Estimated revenue" : "Revenue",
                           value: narrativeModel.glance.hasRevenue ? getHeroMetric(presentation, "net_revenue")?.value ?? "$--" : "None found",
                         },
                         { label: "Subscribers", value: getSubscriberMetric(presentation, ["subscribers"])?.value ?? "—" },
@@ -1782,7 +1782,7 @@ export default function ReportPage() {
                         // A share of income, as a percentage. The old tile printed a 0-100 risk score with a % sign.
                         { label: "Largest platform", value: narrativeModel.glance.largestPlatformLabel ?? "—" },
                         ...(businessHealth
-                          ? [{ label: "Business Health", value: businessHealth.scoreLabel }]
+                          ? [{ label: businessHealth.title, value: businessHealth.scoreLabel }]
                           : narrativeModel.healthNotScoredReason
                             ? [{ label: "Business Health", value: "Not scored" }]
                             : []),
@@ -1807,6 +1807,13 @@ export default function ReportPage() {
                   ))}
                 </div>
               ) : null}
+              {[narrativeModel?.glance.churnCorrectionNote, narrativeModel?.glance.revenueEstimateNote].map((note) =>
+                note ? (
+                  <p key={note} className="mt-4 max-w-3xl text-sm leading-7 text-brand-text-muted" data-testid="report-figures-note">
+                    {note}
+                  </p>
+                ) : null,
+              )}
             </div>
 
             {showFullReportContent ? (

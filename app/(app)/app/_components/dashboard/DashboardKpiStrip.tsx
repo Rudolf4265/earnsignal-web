@@ -281,6 +281,7 @@ const fmtSubs = fmt(false);
 export type DashboardKpiStripProps = {
   netRevenue: number | null;
   subscribers: number | null;
+  revenueIsEstimate?: boolean;
   earnScore: number | null;
   earnScoreStateLabel: string | null;
   revenueDeltaText?: string | null;
@@ -291,6 +292,7 @@ export type DashboardKpiStripProps = {
 export function DashboardKpiStrip({
   netRevenue,
   subscribers,
+  revenueIsEstimate = false,
   earnScore,
   earnScoreStateLabel,
   revenueDeltaText,
@@ -308,7 +310,7 @@ export function DashboardKpiStrip({
         loading={loading}
       />
       <MetricKpiCard
-        label="Net Revenue"
+        label={revenueIsEstimate ? "Estimated Revenue" : "Revenue"}
         value={fmtRevenue(netRevenue)}
         deltaText={revenueDeltaText}
         loading={loading}

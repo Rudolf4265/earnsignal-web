@@ -19,9 +19,9 @@ const INSIGHTS = [
   },
   // From the sample report. tests/sample_report.test.mjs checks each figure is in it.
   {
-    label: 'Patreon members lost a month',
+    label: 'Patreon members with a declined payment',
     value: '8.6%',
-    suffix: 'typical is 5-10%',
+    suffix: 'of paid members',
     badge: {
       text: 'Watch',
       bg: 'rgba(245,158,11,0.13)',
@@ -137,7 +137,7 @@ export function HeroCards() {
                 className="text-[10px] font-semibold mb-3"
                 style={{ color: 'var(--es-color-text-muted)', letterSpacing: '0.13em', textTransform: 'uppercase' }}
               >
-                Business Health
+                {SAMPLE_REPORT.health.title}
               </p>
               <div className="relative inline-block">
                 <svg viewBox="0 0 200 115" width="200" height="115" aria-hidden="true">

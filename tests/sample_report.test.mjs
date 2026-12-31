@@ -10,17 +10,17 @@ test("figures typed into marketing pages are figures in the sample report", asyn
   const sections = await read("_components/marketing-sections.tsx");
 
   for (const [text, inSample] of [
-    ["value: '8.6%'", "loses 8.6% of its paying members a month"],
-    ["value: '41'", "41 patrons currently have a declined payment"],
+    ["value: '8.6%'", "41 of your 475 paid Patreon members (8.6%) had a declined payment"],
+    ["value: '41'", "41 of your 475 paid Patreon members (8.6%) had a declined payment"],
   ]) {
     assert.equal(hero.includes(text), true, text);
     assert.equal(sample.includes(inSample), true, inSample);
   }
   for (const [text, inSample] of [
-    ["26 of 41 declined payments are in one tier", "26 of your 41 declined patrons are in the Supporter tier"],
-    ["$8,344 a month", "You earn $8,344 a month"],
+    ["26 of 41 declined payments are in one tier", "26 of your 41 declined payments are in the Supporter tier"],
+    ["$8,344 a month", "You earn an estimated $8,344 a month"],
     ["Supporter tier: 11% of payments declined", '"decline_rate":0.1057,"declined":26'],
-    ["70/100, strongest on recurring income", "Your Business Health score is 70 out of 100, which is solid: strongest on recurring income"],
+    ["Partial Business Health: 83/100, strongest on recurring income", "is 83 out of 100: strongest on recurring income"],
     ["62% of subscription income comes from Patreon", "62% of your subscription income comes from Patreon"],
   ]) {
     assert.equal(sections.includes(text), true, text);

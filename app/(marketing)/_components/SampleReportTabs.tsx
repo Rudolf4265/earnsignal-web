@@ -133,7 +133,7 @@ function PanelSummary() {
         {[
           { label: 'Subscription income a month', value: monthlyIncome },
           { label: 'Paid subscribers', value: paidSubscribers },
-          { label: 'Business Health', value: health.scoreLabel },
+          { label: health.title, value: health.scoreLabel },
         ].map(chip => (
           <div key={chip.label} className={panelCard}>
             <p className="mb-1.5 text-xs text-brand-text-muted">{chip.label}</p>

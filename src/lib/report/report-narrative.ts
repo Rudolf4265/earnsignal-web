@@ -145,6 +145,14 @@ export type BusinessHealth = {
   version: string | null;
   score: number;
   scoreLabel: string;
+  /**
+   * True when retention, the heaviest part, is not measured. The score then
+   * covers the other parts only: it is always labelled partial and has no
+   * "Strong" or "Solid" verdict.
+   */
+  partial: boolean;
+  /** "Business Health", or "Business Health (partial)". Use it wherever the score is shown. */
+  title: string;
   bandLabel: string | null;
   confidence: string | null;
   measured: BusinessHealthComponent[];
@@ -168,6 +176,7 @@ export function readBusinessHealth(artifact: unknown): BusinessHealth | null {
     return null;
   }
 
+  const partial = raw.partial === true;
   const components = records(raw.components);
   const notMeasured = components
     .filter((component) => component.measured !== true)
@@ -177,7 +186,9 @@ export function readBusinessHealth(artifact: unknown): BusinessHealth | null {
     version: text(raw.version),
     score,
     scoreLabel: `${Math.round(score)}/100`,
-    bandLabel: BAND_LABELS[String(raw.band ?? "")] ?? null,
+    partial,
+    title: partial ? "Business Health (partial)" : "Business Health",
+    bandLabel: partial ? "Partial score" : (BAND_LABELS[String(raw.band ?? "")] ?? null),
     confidence: text(raw.confidence),
     measured: components
       .filter((component) => component.measured === true && finite(component.score) !== null && text(component.label))
@@ -189,8 +200,13 @@ export function readBusinessHealth(artifact: unknown): BusinessHealth | null {
       })),
     notMeasured,
     notMeasuredNote:
-      text(raw.not_measured_note) ??
-      (notMeasured.length > 0 ? `Not measured, and not counted in the score: ${notMeasured.join(", ")}.` : null),
+      [
+        partial ? text(raw.partial_note) : null,
+        text(raw.not_measured_note) ??
+          (notMeasured.length > 0 ? `Not measured, and not counted in the score: ${notMeasured.join(", ")}.` : null),
+      ]
+        .filter((note): note is string => note !== null)
+        .join(" ") || null,
   };
 }
 
@@ -331,6 +347,10 @@ export type NarrativeGlance = {
   sinceLastReportNote: string | null;
   /** Which export each platform's figures come from, when they are from different months. */
   sourceDatesNote: string | null;
+  /** Set when income is worked out from pledges rather than recorded earnings, in the backend's words. */
+  revenueEstimateNote: string | null;
+  /** Set on a report made before 30 Dec 2026 whose churn figure is the share of declined payments. */
+  churnCorrectionNote: string | null;
   /** False when the report found no revenue: income figures are then not shown as $0. */
   hasRevenue: boolean;
   /** e.g. "62% Patreon": a share, shown as a percentage of income. */
@@ -340,6 +360,31 @@ export type NarrativeGlance = {
   /** The backend's description of the period the figures cover, e.g. "Combined revenue this month — Patreon + Substack (Dec 2026)". */
   periodLabel: string | null;
 };
+
+export const CHURN_CORRECTION_NOTE =
+  "Correction: this report was made before we fixed how we describe declined payments. Its churn figure is the share of paid Patreon members with a declined payment on the day of the export, not members who cancelled in a month. That figure also counted toward its Business Health score. Run a new report for corrected figures.";
+
+/**
+ * A stored report is kept as it was sold. Until 30 Dec 2026 a Patreon member
+ * export gave a "churn rate" that was its share of declined payments. Those
+ * rows were written with source "snapshot" and confidence "medium"; churn
+ * counted from cancellations beside a member count has confidence "high".
+ * Newer reports state `churn_definition`.
+ */
+function usesDeclinedPaymentsAsChurn(root: UnknownRecord | null): boolean {
+  const snapshot = root && isRecord(root.metric_snapshot) ? root.metric_snapshot : null;
+  const provenance = root && isRecord(root.metric_provenance) ? root.metric_provenance : null;
+  const churn = provenance && isRecord(provenance.churn_rate) ? provenance.churn_rate : null;
+  if (!snapshot || text(snapshot.churn_definition)) {
+    return false;
+  }
+  const sections = root && isRecord(root.sections) ? root.sections : null;
+  const retention = sections && isRecord(sections.subscribers_retention) ? sections.subscribers_retention : null;
+  const rows = records(retention?.churn_rates).filter((row) => row.platform === "patreon");
+  const isDeclinedShare = (row: UnknownRecord, value: unknown): boolean =>
+    row.source === "snapshot" && row.confidence === "medium" && finite(value) !== null;
+  return rows.some((row) => isDeclinedShare(row, row.churn_rate)) || Boolean(churn && isDeclinedShare(churn, churn.value));
+}
 
 export const NOT_MEASURED_LABEL = "Not measured yet";
 
@@ -386,6 +431,8 @@ export function readNarrativeGlance(artifact: unknown): NarrativeGlance {
     growthCaption,
     sinceLastReportNote,
     sourceDatesNote: alignment ? text(alignment.note) : null,
+    revenueEstimateNote: root ? text(root.revenue_note) : null,
+    churnCorrectionNote: usesDeclinedPaymentsAsChurn(root) ? CHURN_CORRECTION_NOTE : null,
     hasRevenue,
     largestPlatformLabel: hasRevenue && shares.length > 0 ? `${Math.round(shares[0].share * 100)}% ${shares[0].platform}` : null,
     platformRiskText: explanation("platform_risk_outlook"),

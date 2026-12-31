@@ -74,10 +74,10 @@ type SupportedPlatformCard = {
 
 const discoverInsights: DiscoverInsight[] = [
   {
-    title: "Where Your Subscribers Are Leaving",
-    description: "Identify which tiers drive cancellations and when subscriber churn accelerates.",
+    title: "Where Payments Are Failing",
+    description: "See how many members have a declined payment and which tier they are in, so you can remind them first.",
     signal: "26 of 41 declined payments are in one tier",
-    indicator: "Churn Pattern",
+    indicator: "Declined Payments",
     bars: [92, 70, 46, 34, 28, 20],
     icon: "churn",
     bucket: "revenue-risk",
@@ -112,7 +112,7 @@ const discoverInsights: DiscoverInsight[] = [
   {
     title: "Income Stability",
     description: "Understand how predictable your income is over time, and where volatility is highest.",
-    signal: "Business Health: 70/100, strongest on recurring income",
+    signal: "Partial Business Health: 83/100, strongest on recurring income",
     indicator: "Stability",
     bars: [42, 48, 56, 66, 74, 78],
     icon: "stability",
@@ -374,7 +374,7 @@ const marketingPains = [
   {
     quote: "“I keep losing subscribers but I don’t know which ones.”",
     label: "Churn Blind Spot",
-    body: "The report identifies exactly which tier and which window drives most cancellations — so you can fix it.",
+    body: "The report shows which tier has the most declined payments, and your monthly churn when your file includes cancellations.",
   },
   {
     quote: "“I’m too reliant on one platform and it scares me.”",

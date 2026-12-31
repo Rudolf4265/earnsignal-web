@@ -22,7 +22,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Must match the Vercel project's Node version (24.x) so a green
+          # build here is evidence about the production build.
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -49,8 +51,11 @@ jobs:
           fi
 
           if [ -z "$NPM_MIRROR_REGISTRY" ]; then
-            echo "::error::NPM_MIRROR_REGISTRY is required in CI because direct access to registry.npmjs.org is blocked. Set it as a repository variable or secret to your mirror URL."
-            exit 1
+            # GitHub-hosted runners reach registry.npmjs.org directly. A mirror
+            # is only used when one is configured; with a mirror configured,
+            # the token below is still mandatory.
+            echo "::notice::NPM_MIRROR_REGISTRY not set; installing from the default npm registry."
+            exit 0
           fi
 
           if [ -z "${NPM_TOKEN:-}" ]; then
@@ -65,10 +70,10 @@ jobs:
           MIRROR_NO_PROTOCOL="${MIRROR_NO_PROTOCOL#https://}"
           MIRROR_HOST_PATH="${MIRROR_NO_PROTOCOL%/}"
 
-          cat > "$GITHUB_WORKSPACE/.npmrc" <<EOF
-registry=${NPM_MIRROR_REGISTRY}
-always-auth=${ALWAYS_AUTH_VALUE}
-EOF
+          # printf, not a heredoc: a heredoc body/terminator at column 0 ends the
+          # YAML block scalar and makes the whole workflow file unparseable
+          # (every run failed at startup with zero jobs until this was fixed).
+          printf '%s\n' "registry=${NPM_MIRROR_REGISTRY}" "always-auth=${ALWAYS_AUTH_VALUE}" > "$GITHUB_WORKSPACE/.npmrc"
 
           if [ -n "${NPM_SCOPE:-}" ]; then
             printf '%s\n' "${NPM_SCOPE}:registry=${NPM_MIRROR_REGISTRY}" >> "$GITHUB_WORKSPACE/.npmrc"
@@ -86,6 +91,11 @@ EOF
           NPM_MIRROR_REGISTRY="${NPM_MIRROR_REGISTRY_VAR:-}"
           if [ -z "$NPM_MIRROR_REGISTRY" ]; then
             NPM_MIRROR_REGISTRY="${NPM_MIRROR_REGISTRY_SECRET:-}"
+          fi
+
+          if [ -z "$NPM_MIRROR_REGISTRY" ]; then
+            echo "No npm mirror configured; nothing to validate."
+            exit 0
           fi
 
           EFFECTIVE_REGISTRY="$(npm config get registry)"
@@ -124,8 +134,7 @@ EOF
               { print }
             ' "$GITHUB_WORKSPACE/.npmrc"
           else
-            echo "::error::Expected CI .npmrc was not created."
-            exit 1
+            echo "No CI .npmrc generated (no mirror configured); using the default registry."
           fi
 
       - name: Install dependencies
@@ -135,7 +144,7 @@ EOF
             exit 0
           fi
 
-          if rg -q "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci.log; then
+          if grep -Eq "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci.log; then
             echo "::error::npm ci failed with mirror authentication/authorization error (401/403). Verify NPM_TOKEN read access and mirror permissions for the requested packages."
           else
             echo "::error::npm ci failed. See log above for details."
@@ -166,7 +175,7 @@ EOF
           fi
 
           if [ -z "$OPENAPI_SCHEMA_URL" ]; then
-            echo "OPENAPI_SCHEMA_URL not set in CI; skipping api:generate:check."
+            echo "::warning title=api:generate:check DID NOT RUN::OPENAPI_SCHEMA_URL is not set, so generated API types were NOT checked against the backend OpenAPI schema. This step passing is not evidence of contract parity."
             exit 0
           fi
 
@@ -179,6 +188,9 @@ EOF
           # Skips gracefully when creator_optimizer is not available in the CI environment.
           # To enforce: clone creator_optimizer as a sibling directory before this step,
           # or set CREATOR_OPTIMIZER_REPO to its path.
+          if [ ! -d "${CREATOR_OPTIMIZER_REPO:-../creator_optimizer}" ]; then
+            echo "::warning title=source-manifest check DID NOT RUN::creator_optimizer is not checked out in CI, so the static source manifest was NOT compared with backend truth. This step passing is not evidence of parity."
+          fi
           npm run source-manifest:generate:check
 
       - name: Build
@@ -201,7 +213,9 @@ EOF
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # Must match the Vercel project's Node version (24.x) so a green
+          # build here is evidence about the production build.
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -234,8 +248,11 @@ EOF
           fi
 
           if [ -z "$NPM_MIRROR_REGISTRY" ]; then
-            echo "::error::NPM_MIRROR_REGISTRY is required in CI because direct access to registry.npmjs.org is blocked. Set it as a repository variable or secret to your mirror URL."
-            exit 1
+            # GitHub-hosted runners reach registry.npmjs.org directly. A mirror
+            # is only used when one is configured; with a mirror configured,
+            # the token below is still mandatory.
+            echo "::notice::NPM_MIRROR_REGISTRY not set; installing from the default npm registry."
+            exit 0
           fi
 
           if [ -z "${NPM_TOKEN:-}" ]; then
@@ -250,10 +267,10 @@ EOF
           MIRROR_NO_PROTOCOL="${MIRROR_NO_PROTOCOL#https://}"
           MIRROR_HOST_PATH="${MIRROR_NO_PROTOCOL%/}"
 
-          cat > "$GITHUB_WORKSPACE/.npmrc" <<EOF
-registry=${NPM_MIRROR_REGISTRY}
-always-auth=${ALWAYS_AUTH_VALUE}
-EOF
+          # printf, not a heredoc: a heredoc body/terminator at column 0 ends the
+          # YAML block scalar and makes the whole workflow file unparseable
+          # (every run failed at startup with zero jobs until this was fixed).
+          printf '%s\n' "registry=${NPM_MIRROR_REGISTRY}" "always-auth=${ALWAYS_AUTH_VALUE}" > "$GITHUB_WORKSPACE/.npmrc"
 
           if [ -n "${NPM_SCOPE:-}" ]; then
             printf '%s\n' "${NPM_SCOPE}:registry=${NPM_MIRROR_REGISTRY}" >> "$GITHUB_WORKSPACE/.npmrc"
@@ -275,7 +292,7 @@ EOF
             exit 0
           fi
 
-          if rg -q "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci-e2e.log; then
+          if grep -Eq "E401|E403|401 Unauthorized|403 Forbidden" /tmp/npm-ci-e2e.log; then
             echo "::error::npm ci failed with mirror authentication/authorization error (401/403). Verify NPM_TOKEN read access and mirror permissions for the requested packages."
           else
             echo "::error::npm ci failed. See log above for details."

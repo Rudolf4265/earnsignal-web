@@ -401,7 +401,7 @@ function UploadFlowHeader({ incomeMode = false }: { incomeMode?: boolean }) {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 className="text-2xl font-semibold text-white">Add or replace a source</h2>
-        <p className="mt-1 text-sm text-slate-400">Drop or select a file — we'll detect the platform automatically.</p>
+        <p className="mt-1 text-sm text-slate-400">{"Drop or select a file — we'll detect the platform automatically."}</p>
       </div>
       <Link href="/app/help#upload-guide" className="text-sm font-medium text-slate-300 underline underline-offset-4 transition hover:text-white">
         Open upload guide

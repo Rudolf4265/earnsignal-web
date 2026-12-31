@@ -71,12 +71,19 @@ function EarnScoreGauge({ score, stateLabel, loading }: EarnScoreGaugeProps) {
   const [gaugeValue, setGaugeValue] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // Reset the arc when the gauge has nothing to show. Done during render
+  // (React's "adjust state when a prop changes" pattern) rather than inside the
+  // effect, where a synchronous setState triggers a cascading re-render.
+  const active = score !== null && !loading;
+  const [wasActive, setWasActive] = useState(active);
+  if (wasActive !== active) {
+    setWasActive(active);
+    if (!active) setGaugeValue(0);
+  }
+
   useEffect(() => {
     if (timerRef.current !== undefined) clearTimeout(timerRef.current);
-    if (score === null || loading) {
-      setGaugeValue(0);
-      return;
-    }
+    if (score === null || loading) return;
     // Same approach as HeroCards.tsx: delay 300ms then trigger CSS transition
     timerRef.current = setTimeout(() => {
       setGaugeValue(Math.round((ARC_LEN * score) / 100));

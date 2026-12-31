@@ -67,7 +67,7 @@ const sections: ReadonlyArray<LegalPageSection> = [
         <p>
           We may aggregate anonymised, de-identified performance data derived from Customer Content to compute industry benchmark
           ranges used in our reports and analytics tools. This processing is described in our Terms of Service under
-          the "Benchmark Data and Aggregation" section. Key privacy protections include:
+          the &ldquo;Benchmark Data and Aggregation&rdquo; section. Key privacy protections include:
         </p>
         <LegalBulletList
           items={[

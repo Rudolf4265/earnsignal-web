@@ -14,6 +14,8 @@ export default defineConfig({
   outputDir: "test-results/staging",
   use: {
     baseURL: process.env.E2E_BASE_URL,
+    // Production does not exist for this browser, so a wrong address fails instead of reaching it.
+    launchOptions: { args: ["--host-resolver-rules=MAP earnsigma.com ~NOTFOUND, MAP *.earnsigma.com ~NOTFOUND"] },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     navigationTimeout: 60_000,

@@ -273,6 +273,28 @@ test.describe("Billing flows", () => {
     await expect(page).toHaveURL("/app/billing/success");
   });
 
+  for (const action of ["retry", "reload"] as const) {
+    test(`a payment confirmed after the page stopped checking is picked up by ${action}`, async ({ page }) => {
+      await stubEntitlements(page, "unentitled");
+      await stubBillingStatus(page, NO_PLAN);
+      await page.goto("/app/billing/success");
+      const retry = page.getByRole("button", { name: "Retry refresh" });
+      await expect(page.getByText("Refresh attempts: 4")).toBeVisible();
+      await expect(retry).toBeEnabled();
+
+      await stubEntitlements(page, "entitled");
+      await stubBillingStatus(page);
+      await (action === "retry" ? retry.click() : page.reload());
+
+      await expect(page).toHaveURL("/app/data");
+      await expect(page.getByTestId("nav-dashboard")).toBeVisible();
+
+      await page.reload();
+      await expect(page).toHaveURL("/app/data");
+      await expect(page.getByTestId("nav-dashboard")).toBeVisible();
+    });
+  }
+
   test("cancel return shows non-destructive state", async ({ page }) => {
     let entitlementsCalls = 0;
     await page.unroute("**/v1/entitlements");

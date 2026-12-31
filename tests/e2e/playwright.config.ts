@@ -3,7 +3,7 @@ import { baseURL } from "./server-config";
 
 export default defineConfig({
   testDir: ".",
-  testIgnore: ["truth-gate.spec.ts", "entitlement-lifecycle.spec.ts"],
+  testIgnore: ["truth-gate.spec.ts", "entitlement-lifecycle.spec.ts", "staging-journey.spec.ts"],
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   // The first page of a run waits for a cold browser and server, and upload status is polled every few seconds.

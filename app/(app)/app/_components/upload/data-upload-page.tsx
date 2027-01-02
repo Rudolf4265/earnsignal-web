@@ -713,7 +713,7 @@ function DangerZoneClearData({
         <div className="max-w-xl">
           <h2 className="text-base font-semibold text-white">Clear all data</h2>
           <p className="mt-1 text-sm leading-6 text-slate-400">
-            Permanently removes all saved workspace sources. Report history is preserved. This cannot be undone.
+            Permanently deletes the files you uploaded and everything we read from them, including member names and emails. Encrypted backups keep a copy for up to 30 days. Your finished reports stay. This cannot be undone.
           </p>
           {error ? <p className="mt-2 text-xs text-rose-300">{error}</p> : null}
         </div>
@@ -730,7 +730,9 @@ function DangerZoneClearData({
             </button>
           ) : (
             <div className="flex flex-col items-end gap-2">
-              <p className="text-xs font-semibold text-rose-300">This will permanently delete all saved sources.</p>
+              <p className="max-w-xs text-xs font-semibold text-rose-300 sm:text-right">
+                This will permanently delete all your uploaded data. A report that is still being built will stop, without using a credit.
+              </p>
               <div className="flex gap-2">
                 <button
                   type="button"

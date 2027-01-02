@@ -176,6 +176,47 @@ test.describe("Upload deep flows", () => {
     ]);
   });
 
+  test("clear all data says what is deleted, asks first, and only then clears", async ({ page }) => {
+    let clears = 0;
+    await page.route("**/v1/workspace/data-sources", async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(dataSources) });
+    });
+    await page.route("**/v1/workspace/clear-data", async (route) => {
+      clears += 1;
+      await route.fulfill(
+        clears === 1
+          ? {
+              status: 503,
+              contentType: "application/json",
+              body: JSON.stringify({ error: { code: "STORAGE_UNAVAILABLE", message: "Please try again.", request_id: "req_clear" } }),
+            }
+          : {
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ cleared: true, sources_cleared: 1, message: "Deleted 1 saved source(s) and their data." }),
+            },
+      );
+    });
+
+    await page.goto("/app/data");
+    await expect(
+      page.getByText("including member names and emails. Encrypted backups keep a copy for up to 30 days. Your finished reports stay."),
+    ).toBeVisible();
+    await page.getByTestId("clear-data-request").click();
+    await expect(page.getByText("A report that is still being built will stop, without using a credit.")).toBeVisible();
+    expect(clears).toBe(0);
+    if (process.env.E2E_SCREENSHOT_DIR) {
+      await page.getByTestId("clear-data-confirm").scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${process.env.E2E_SCREENSHOT_DIR}/clear-data.png` });
+    }
+
+    await page.getByTestId("clear-data-confirm").click();
+    await expect(page.getByText("Failed to clear data. Please try again.")).toBeVisible();
+    await page.getByTestId("clear-data-confirm").click();
+    await expect(page.getByTestId("clear-data-request")).toBeVisible();
+    expect(clears).toBe(2);
+  });
+
   test("validation failure shows terminal error + retry", async ({ page }) => {
     await page.route("**/v1/uploads/presign", async (route) => {
       await route.fulfill({

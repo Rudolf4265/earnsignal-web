@@ -106,6 +106,7 @@ const sections: ReadonlyArray<LegalPageSection> = [
       <p>
         We retain uploaded files, derived analytics, and reports for as long as needed to deliver the service, preserve account history,
         respond to support or data requests, and meet legal, security, accounting, or compliance obligations.
+        After we delete your data, encrypted backups keep a copy for up to 30 more days. Backups are then deleted.
       </p>
     ),
   },

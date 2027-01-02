@@ -103,6 +103,7 @@ const sections: ReadonlyArray<LegalPageSection> = [
         We retain information for as long as reasonably necessary to provide the Services, preserve account history and report access,
         support troubleshooting and customer requests, maintain security, and satisfy legal, accounting, tax, or compliance obligations.
         Retention periods may vary based on the nature of the data, the status of your account, and our operational needs.
+        After we delete your data, encrypted backups keep a copy for up to 30 more days. Backups are then deleted.
       </p>
     ),
   },

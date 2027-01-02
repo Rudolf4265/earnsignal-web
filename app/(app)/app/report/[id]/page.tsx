@@ -37,6 +37,7 @@ import {
   type ReportDetailPresentationNotice,
 } from "@/src/lib/report/detail-presentation";
 import { getReportViewState, getRequestId, type ReportViewState } from "@/src/lib/report/detail-state";
+import { REPORT_WITHHELD_MESSAGE, REPORT_WITHHELD_TITLE } from "@/src/lib/report/withheld";
 import { hasUsableReportArtifact } from "@/src/lib/report/artifact-availability";
 import {
   formatReportCreatedAt,
@@ -2949,6 +2950,16 @@ export default function ReportPage() {
       ) : null}
 
       {state.view === "session_expired" ? <SessionExpiredCallout requestId={state.requestId} /> : null}
+
+      {state.view === "withheld" ? (
+        <section className="space-y-3" data-testid="report-withheld">
+          <h1 className="text-2xl font-semibold">{REPORT_WITHHELD_TITLE}</h1>
+          <p className="text-brand-text-secondary">{REPORT_WITHHELD_MESSAGE}</p>
+          <Link href="/app/report" className={buttonClassName({ variant: "secondary", size: "sm", className: "px-4 shadow-brand-card" })}>
+            Back to Reports
+          </Link>
+        </section>
+      ) : null}
 
       {state.view === "server_error" ? (
         <div data-testid="report-error">

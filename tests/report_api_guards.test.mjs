@@ -306,3 +306,21 @@ test("createReportRun propagates backend rejection when platform selection is in
     global.fetch = originalFetch;
   }
 });
+
+test("getReportErrorMessage explains a blocked report when its PDF is downloaded", async () => {
+  const clientModuleUrl = pathToFileURL(path.resolve("src/lib/api/client.ts")).href;
+  const [{ ApiError }, { getReportErrorMessage }] = await Promise.all([
+    import(`${clientModuleUrl}?t=${Date.now()}-withheld`),
+    loadReportsModule(Date.now() + 41),
+  ]);
+  const error = new ApiError({
+    status: 409,
+    code: "REPORT_WITHHELD",
+    message: "text from the API",
+    operation: "report.artifact",
+    path: "/v1/reports/rep_1/artifact",
+    method: "GET",
+  });
+
+  assert.match(getReportErrorMessage(error), /^We blocked this report/);
+});

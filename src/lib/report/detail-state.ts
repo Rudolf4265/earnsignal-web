@@ -1,7 +1,8 @@
 import { isEntitlementRequiredError } from "../api/client";
 import { isSessionExpiredError } from "../auth/isSessionExpiredError";
+import { isReportWithheldError } from "./withheld";
 
-export type ReportViewState = "loading" | "success" | "not_found" | "forbidden" | "entitlement_required" | "session_expired" | "server_error";
+export type ReportViewState = "loading" | "success" | "not_found" | "forbidden" | "entitlement_required" | "session_expired" | "withheld" | "server_error";
 
 type ApiLikeError = {
   status?: unknown;
@@ -15,6 +16,10 @@ function isApiLikeError(error: unknown): error is ApiLikeError {
 export function getReportViewState(error: unknown): ReportViewState {
   if (isEntitlementRequiredError(error)) {
     return "entitlement_required";
+  }
+
+  if (isReportWithheldError(error)) {
+    return "withheld";
   }
 
   if (isApiLikeError(error) && typeof error.status === "number") {

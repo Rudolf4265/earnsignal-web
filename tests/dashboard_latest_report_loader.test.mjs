@@ -157,3 +157,18 @@ test("dashboard latest report loader deterministically picks newest completed re
   assert.equal(result?.id, "rep_new_002");
   assert.deepEqual(detailCalls, ["rep_new_002"]);
 });
+
+test("dashboard latest report loader survives a blocked report, and still reports other errors", async () => {
+  const { loadLatestDashboardReport } = await loadModules();
+  const { ApiError } = await import(pathToFileURL(path.resolve("src/lib/api/client.ts")).href);
+  const load = (status, code) =>
+    loadLatestDashboardReport({
+      fetchReportDetail: async () => {
+        throw new ApiError({ status, code, message: "no", operation: "report.fetch", path: "/v1/reports/rep_1", method: "GET" });
+      },
+      fetchReportsList: async () => ({ items: [{ reportId: "rep_1", status: "ready", artifactUrl: null }], nextOffset: null, hasMore: false }),
+    });
+
+  assert.equal(await load(409, "REPORT_WITHHELD"), null);
+  await assert.rejects(load(409, "HTTP_409"));
+});

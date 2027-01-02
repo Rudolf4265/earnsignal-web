@@ -85,3 +85,12 @@ test("marketing home page includes trust framing and the data privacy destinatio
   assert.equal(trustSource.includes('TRUST_MICROCOPY_LINK_TEXT = "Learn how we handle your data"'), true);
   assert.equal(trustSource.includes("href={publicUrls.dataPrivacy}"), true);
 });
+
+test("terms and privacy pages say benchmarks from Customer Content are off", async () => {
+  for (const pagePath of [termsPagePath, privacyPagePath]) {
+    const source = (await readFile(pagePath, "utf8")).replace(/\s+/g, " ");
+
+    assert.match(source, /EarnSigma does not currently (use|combine) Customer Content/);
+    assert.doesNotMatch(source, /we may aggregate|enabled by default|minimum of 10 contributors|minimum cohort size/i);
+  }
+});

@@ -2,6 +2,7 @@ import { ApiError, apiFetchBlobWithMeta, apiFetchJson, getApiBaseOrigin, getApiB
 import { normalizeReportDetail, type ReportDetail } from "../report/normalize-report-detail";
 import { normalizeReportsListResponse, type ReportListItem, type ReportListResult } from "../report/list-model";
 import { normalizeReportId } from "../report/id";
+import { REPORT_WITHHELD_MESSAGE, isReportWithheldError } from "../report/withheld";
 import type { ReportDetailResponseSchema } from "./generated";
 import type { components } from "./generated/schema";
 
@@ -592,6 +593,10 @@ function isPdfTransportOrValidationErrorMessage(message: string): boolean {
 export function getReportErrorMessage(error: unknown): string {
   if (isEntitlementRequiredError(error)) {
     return "This action requires Report or Pro access. Continue in Billing to upgrade or restore access.";
+  }
+
+  if (isReportWithheldError(error)) {
+    return REPORT_WITHHELD_MESSAGE;
   }
 
   if (error instanceof ApiError) {

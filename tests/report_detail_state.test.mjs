@@ -332,3 +332,11 @@ test("normalizeReportDetail sets monthsPresent to null when months_present is ab
 
   assert.equal(result.monthsPresent, null);
 });
+
+test("a blocked report has its own state, and another 409 does not", async () => {
+  const { ApiError, getReportViewState } = await loadModules(Date.now() + 70);
+  const make = (code) => new ApiError({ status: 409, code, message: "blocked", operation: "report.fetch", path: "/v1/reports/1", method: "GET" });
+
+  assert.equal(getReportViewState(make("REPORT_WITHHELD")), "withheld");
+  assert.equal(getReportViewState(make("HTTP_409")), "server_error");
+});

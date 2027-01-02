@@ -1,6 +1,7 @@
 import { isApiError } from "../api/client";
 import type { ReportDetail, ReportListItem, ReportListResult } from "../api/reports";
 import { hasUsableReportArtifact } from "../report/artifact-availability";
+import { isReportWithheldError } from "../report/withheld";
 
 type CompletedReportCandidate = Pick<ReportListItem, "reportId" | "status" | "createdAt" | "artifactUrl">;
 
@@ -74,7 +75,8 @@ async function fetchReportDetailOrNull(
   try {
     return await fetchReportDetail(reportId);
   } catch (error) {
-    if (isApiError(error) && error.status === 404) {
+    // One blocked report must not take the whole dashboard down with it.
+    if ((isApiError(error) && error.status === 404) || isReportWithheldError(error)) {
       return null;
     }
 

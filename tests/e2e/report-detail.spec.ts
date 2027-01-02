@@ -177,4 +177,27 @@ test.describe("Report detail route", () => {
     await expect(page.getByRole("button", { name: "Open PDF" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Download PDF" })).toHaveCount(0);
   });
+
+  test("explains a blocked report instead of blaming the server", async ({ page }) => {
+    const row = { report_id: "rep_blocked", status: "ready", created_at: "2026-08-01T10:00:00Z", title: "Creator Report", artifact_url: null, artifact_json_url: null };
+    await page.route("**/v1/reports/rep_blocked", async (route) => {
+      await route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({ error: { code: "REPORT_WITHHELD", message: "blocked", details: null, request_id: "req_1" } }),
+      });
+    });
+    await page.route(/\/v1\/reports(\?.*)?$/, async (route) => {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [row], has_more: false, next_offset: null }) });
+    });
+
+    await page.goto("/app/report/rep_blocked");
+    await expect(page.getByTestId("report-withheld")).toContainText("This report is blocked");
+    await expect(page.getByTestId("report-error")).toHaveCount(0);
+
+    await page.getByTestId("report-withheld").getByRole("link", { name: "Back to Reports" }).click();
+    await expect(page.getByRole("button", { name: "Download PDF" })).toBeDisabled();
+    await page.goto("/app");
+    await expect(page.getByText(/server error/i)).toHaveCount(0);
+  });
 });
